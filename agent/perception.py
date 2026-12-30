@@ -136,6 +136,116 @@ def mode(image) -> str:
     return "exploration"
 
 
+def zone_candidate_joueur(
+    image: Image.Image,
+    curseur: tuple[int, int],
+    largeur: int = 64,
+    hauteur: int = 75,
+) -> Image.Image | None:
+    """Extrait la zone située au-dessus du curseur."""
+    image = normaliser(image)
+
+    if curseur is None:
+        return None
+
+    x, y = curseur
+    gauche = max(0, x - largeur // 2)
+    droite = min(640, x + largeur // 2)
+    haut = max(0, y - hauteur)
+    bas = max(0, y - 2)
+
+    if droite <= gauche or bas <= haut:
+        return None
+
+    return image.crop((gauche, haut, droite, bas))
+
+def detecter_ancrage_joueur(image: Image.Image) -> dict:
+    """
+    Détecte le curseur rouge accessible servant de repère
+    à la position au sol du joueur.
+
+    Cette fonction fournit une position candidate :
+    elle ne confirme pas à elle seule que le personnage
+    est bien associé au curseur.
+    """
+    image = normaliser(image)
+
+    rouge = image.convert("RGB")
+    pixels = rouge.load()
+    largeur, hauteur = rouge.size
+
+    points = []
+
+    for y in range(378):
+        for x in range(640):
+            r, g, b = pixels[x, y]
+
+            if r > 140 and g < 50 and b < 50:
+                points.append((x, y))
+
+    if not points:
+        return {
+            "position": None,
+            "cursor_type": "unknown",
+            "confidence": 0.0,
+        }
+
+    gauche = min(x for x, _ in points)
+    droite = max(x for x, _ in points)
+    haut = min(y for _, y in points)
+    bas = max(y for _, y in points)
+
+    largeur_bbox = droite - gauche + 1
+    hauteur_bbox = bas - haut + 1
+
+    if not (8 <= largeur_bbox <= 45 and 5 <= hauteur_bbox <= 30):
+        return {
+            "position": None,
+            "cursor_type": "unknown",
+            "confidence": 0.0,
+        }
+
+    # Recherche d'une croix sombre dans l'hexagone.
+    diagonales = 0
+
+    for t in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75):
+        for x, y in (
+            (round(gauche + t * largeur_bbox),
+             round(haut + t * hauteur_bbox)),
+            (round(droite - t * largeur_bbox),
+             round(haut + t * hauteur_bbox)),
+        ):
+            sombre = False
+
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    px, py = x + dx, y + dy
+
+                    if 0 <= px < largeur and 0 <= py < hauteur:
+                        r, g, b = pixels[px, py]
+
+                        if max(r, g, b) < 85:
+                            sombre = True
+
+            if sombre:
+                diagonales += 1
+
+    if diagonales >= 8:
+        return {
+            "position": None,
+            "cursor_type": "inaccessible",
+            "confidence": 0.0,
+        }
+
+    return {
+        "position": (
+            (gauche + droite) // 2,
+            (haut + bas) // 2,
+        ),
+        "cursor_type": "accessible",
+        "confidence": 0.7,
+    }
+
 def percevoir(chemin: str) -> dict:
     image = normaliser(Image.open(chemin))
     messages = _ocr(image.crop(MESSAGES), lambda r, g, b: g > 120 and r < 150, 6)
