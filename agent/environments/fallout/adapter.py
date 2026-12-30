@@ -135,6 +135,10 @@ class FalloutAdapter:
         effectue = agir(action, ident, zone)
 
         if not effectue:
+            # Une croix sur la case visée n'est pas une panne du curseur.
+            with Image.open(controle.DOSSIER / "curseur.png") as vue:
+                if controle.type_curseur(vue) == "inaccessible":
+                    raise RuntimeError("Destination inaccessible.")
             raise RuntimeError(
                 "Action non exécutée : position du curseur non validée."
             )

@@ -1463,3 +1463,276 @@ Traceback (most recent call last):
 agent.base.AgentError: Réponse JSON invalide après plusieurs tentatives
 2026-12-31 00:22:33,925 | INFO     | agent | Mission terminée : error
 2026-12-31 00:22:33,926 | INFO     | agent | Rapport final : Réponse JSON invalide après plusieurs tentatives
+2026-12-31 00:26:55,734 | INFO     | agent | Lancement de la mission
+2026-12-31 00:26:55,735 | INFO     | agent.orchestrator | Nouvelle mission : Explore les environs et découvre de nouveaux lieux.
+2026-12-31 00:26:55,735 | INFO     | agent.orchestrator | Nombre maximal d'étapes : 20
+2026-12-31 00:26:55,735 | INFO     | agent.orchestrator | ===== Étape 1/20 =====
+2026-12-31 00:26:55,735 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:26:56,981 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:26:56,981 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:26:56,983 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:27:00,167 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.49s (mode=exploration)
+2026-12-31 00:27:04,370 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.06s (mode=exploration)
+2026-12-31 00:27:14,037 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 1.59s (mode=exploration)
+2026-12-31 00:27:14,555 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 174.73, 'delta': (-96, -146)}
+2026-12-31 00:27:14,558 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (415, 263), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.073, 'reason': 'silhouette_candidate'}
+2026-12-31 00:27:14,558 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (319, 117), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.072, 'reason': 'silhouette_candidate'}
+2026-12-31 00:27:14,558 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 17.58s ; écran_modifié=True
+2026-12-31 00:27:14,558 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 174.73, 'delta': (-96, -146)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (415, 263), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.073, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 117), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.072, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 17.575}
+2026-12-31 00:27:14,559 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:27:14,559 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north exécuté.'
+2026-12-31 00:27:14,559 | INFO     | agent.orchestrator | ===== Étape 2/20 =====
+2026-12-31 00:27:14,559 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:27:15,982 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:27:15,982 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:27:15,983 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:27:23,913 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 7.87s (mode=exploration)
+2026-12-31 00:27:30,179 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.12s (mode=exploration)
+2026-12-31 00:27:39,897 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 4.98s (mode=exploration)
+2026-12-31 00:27:40,438 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': False, 'reason': 'position_stable', 'distance': 0.0, 'delta': (0, 0)}
+2026-12-31 00:27:40,439 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.097, 'reason': 'silhouette_candidate'}
+2026-12-31 00:27:40,439 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.097, 'reason': 'silhouette_candidate'}
+2026-12-31 00:27:40,439 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 24.46s ; écran_modifié=False
+2026-12-31 00:27:40,439 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': False, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': False, 'reason': 'position_stable', 'distance': 0.0, 'delta': (0, 0)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.097, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.097, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 24.456}
+2026-12-31 00:27:40,440 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:27:40,440 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north exécuté.'
+2026-12-31 00:27:40,440 | INFO     | agent.orchestrator | ===== Étape 3/20 =====
+2026-12-31 00:27:40,440 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:27:42,380 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-31 00:27:42,380 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-31 00:27:42,380 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-31 00:27:45,444 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.00s (mode=exploration)
+2026-12-31 00:27:49,696 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.11s (mode=exploration)
+2026-12-31 00:28:04,431 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 6.65s (mode=exploration)
+2026-12-31 00:28:04,979 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 146.86, 'delta': (128, 72)}
+2026-12-31 00:28:04,979 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.097, 'reason': 'silhouette_candidate'}
+2026-12-31 00:28:04,979 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}
+2026-12-31 00:28:04,980 | INFO     | agent.fallout.adapter | Action cliquer_droite terminée en 22.60s ; écran_modifié=True
+2026-12-31 00:28:04,980 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 146.86, 'delta': (128, 72)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.097, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 22.599}
+2026-12-31 00:28:04,980 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:28:04,980 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_east exécuté.'
+2026-12-31 00:28:04,980 | INFO     | agent.orchestrator | ===== Étape 4/20 =====
+2026-12-31 00:28:04,980 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:28:07,780 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-31 00:28:07,780 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-31 00:28:07,780 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-31 00:28:19,969 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 12.12s (mode=exploration)
+2026-12-31 00:28:24,787 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.66s (mode=exploration)
+2026-12-31 00:28:26,500 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:28:26,501 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:28:26,501 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:28:26,501 | INFO     | agent.orchestrator | ===== Étape 5/20 =====
+2026-12-31 00:28:26,501 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:28:28,927 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:28:28,927 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:28:28,927 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:28:34,159 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.16s (mode=exploration)
+2026-12-31 00:28:38,772 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.47s (mode=exploration)
+2026-12-31 00:28:54,679 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 7.93s (mode=exploration)
+2026-12-31 00:28:55,289 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 85.51, 'delta': (-16, -84)}
+2026-12-31 00:28:55,289 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}
+2026-12-31 00:28:55,289 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}
+2026-12-31 00:28:55,289 | INFO     | agent.fallout.adapter | Action cliquer_haut_droite terminée en 26.36s ; écran_modifié=True
+2026-12-31 00:28:55,290 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 85.51, 'delta': (-16, -84)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 26.362}
+2026-12-31 00:28:55,290 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:28:55,290 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north_east exécuté.'
+2026-12-31 00:28:55,290 | INFO     | agent.orchestrator | ===== Étape 6/20 =====
+2026-12-31 00:28:55,290 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:28:58,642 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:28:58,643 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:28:58,644 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:29:01,894 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.17s (mode=exploration)
+2026-12-31 00:29:04,872 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 1.83s (mode=exploration)
+2026-12-31 00:29:14,243 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 4.60s (mode=exploration)
+2026-12-31 00:29:14,834 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': False, 'reason': 'position_stable', 'distance': 0.0, 'delta': (0, 0)}
+2026-12-31 00:29:14,834 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}
+2026-12-31 00:29:14,834 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}
+2026-12-31 00:29:14,834 | INFO     | agent.fallout.adapter | Action cliquer_haut_droite terminée en 16.19s ; écran_modifié=False
+2026-12-31 00:29:14,834 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut_droite', 'action_executed': True, 'screen_changed': False, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': False, 'reason': 'position_stable', 'distance': 0.0, 'delta': (0, 0)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 16.191}
+2026-12-31 00:29:14,835 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:29:14,835 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north_east exécuté.'
+2026-12-31 00:29:14,835 | INFO     | agent.orchestrator | ===== Étape 7/20 =====
+2026-12-31 00:29:14,835 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:29:17,753 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:29:17,753 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:29:17,755 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:29:23,679 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.86s (mode=exploration)
+2026-12-31 00:29:30,911 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.09s (mode=exploration)
+2026-12-31 00:29:42,898 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 3.96s (mode=exploration)
+2026-12-31 00:29:43,469 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 112.64, 'delta': (-112, 12)}
+2026-12-31 00:29:43,469 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}
+2026-12-31 00:29:43,470 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.083, 'reason': 'silhouette_candidate'}
+2026-12-31 00:29:43,470 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 25.72s ; écran_modifié=True
+2026-12-31 00:29:43,470 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 112.64, 'delta': (-112, 12)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (431, 106), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.63, 'edge_density': 0.032, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.083, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 25.715}
+2026-12-31 00:29:43,470 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:29:43,470 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north exécuté.'
+2026-12-31 00:29:43,470 | INFO     | agent.orchestrator | ===== Étape 8/20 =====
+2026-12-31 00:29:43,470 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:29:46,629 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:29:46,630 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:29:46,630 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:29:52,682 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.97s (mode=exploration)
+2026-12-31 00:29:58,411 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.58s (mode=exploration)
+2026-12-31 00:30:08,113 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 4.93s (mode=exploration)
+2026-12-31 00:30:08,711 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': False, 'reason': 'position_stable', 'distance': 1.0, 'delta': (0, 1)}
+2026-12-31 00:30:08,711 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.085, 'reason': 'silhouette_candidate'}
+2026-12-31 00:30:08,711 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (319, 119), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.089, 'reason': 'silhouette_candidate'}
+2026-12-31 00:30:08,711 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 22.08s ; écran_modifié=False
+2026-12-31 00:30:08,712 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': False, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': False, 'reason': 'position_stable', 'distance': 1.0, 'delta': (0, 1)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.085, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 119), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.089, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 22.082}
+2026-12-31 00:30:08,712 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:30:08,712 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north exécuté.'
+2026-12-31 00:30:08,712 | INFO     | agent.orchestrator | ===== Étape 9/20 =====
+2026-12-31 00:30:08,712 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:30:11,761 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:30:11,762 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_north remplacé par fallout_click_east
+2026-12-31 00:30:11,762 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-31 00:30:11,762 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-31 00:30:14,425 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.59s (mode=exploration)
+2026-12-31 00:30:17,921 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.35s (mode=exploration)
+2026-12-31 00:30:26,805 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 2.47s (mode=exploration)
+2026-12-31 00:30:27,334 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 146.86, 'delta': (128, 72)}
+2026-12-31 00:30:27,335 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.083, 'reason': 'silhouette_candidate'}
+2026-12-31 00:30:27,335 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}
+2026-12-31 00:30:27,335 | INFO     | agent.fallout.adapter | Action cliquer_droite terminée en 15.57s ; écran_modifié=True
+2026-12-31 00:30:27,335 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 146.86, 'delta': (128, 72)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (319, 118), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.083, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 15.573}
+2026-12-31 00:30:27,335 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:30:27,336 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_east exécuté.'
+2026-12-31 00:30:27,336 | INFO     | agent.orchestrator | ===== Étape 10/20 =====
+2026-12-31 00:30:27,336 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:30:31,135 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-31 00:30:31,135 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-31 00:30:31,135 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-31 00:30:32,963 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 1.76s (mode=exploration)
+2026-12-31 00:30:40,128 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.02s (mode=exploration)
+2026-12-31 00:30:41,944 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:30:41,945 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:30:41,945 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:30:41,945 | INFO     | agent.orchestrator | ===== Étape 11/20 =====
+2026-12-31 00:30:41,945 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:30:45,135 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:30:45,135 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:30:45,135 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:30:47,376 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.18s (mode=exploration)
+2026-12-31 00:30:53,374 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.85s (mode=exploration)
+2026-12-31 00:31:07,916 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 6.45s (mode=exploration)
+2026-12-31 00:31:08,559 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 78.79, 'delta': (-32, -72)}
+2026-12-31 00:31:08,559 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}
+2026-12-31 00:31:08,559 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}
+2026-12-31 00:31:08,559 | INFO     | agent.fallout.adapter | Action cliquer_haut_droite terminée en 23.42s ; écran_modifié=True
+2026-12-31 00:31:08,560 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 78.79, 'delta': (-32, -72)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (447, 190), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.065, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 23.424}
+2026-12-31 00:31:08,560 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:31:08,560 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north_east exécuté.'
+2026-12-31 00:31:08,563 | INFO     | agent.orchestrator | ===== Étape 12/20 =====
+2026-12-31 00:31:08,563 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:31:12,151 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:31:12,152 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:31:12,152 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:31:17,986 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.77s (mode=exploration)
+2026-12-31 00:31:23,274 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.14s (mode=exploration)
+2026-12-31 00:31:25,073 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:31:25,074 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:31:25,074 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:31:25,074 | INFO     | agent.orchestrator | ===== Étape 13/20 =====
+2026-12-31 00:31:25,074 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:31:27,632 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:31:27,632 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:31:27,633 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:31:29,412 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 1.71s (mode=exploration)
+2026-12-31 00:31:35,041 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.48s (mode=exploration)
+2026-12-31 00:31:45,510 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 2.31s (mode=exploration)
+2026-12-31 00:31:46,119 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 80.5, 'delta': (-80, -9)}
+2026-12-31 00:31:46,119 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}
+2026-12-31 00:31:46,119 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (335, 109), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.07, 'reason': 'silhouette_candidate'}
+2026-12-31 00:31:46,119 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 18.49s ; écran_modifié=True
+2026-12-31 00:31:46,120 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 80.5, 'delta': (-80, -9)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (335, 109), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.07, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 18.487}
+2026-12-31 00:31:46,120 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:31:46,120 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north exécuté.'
+2026-12-31 00:31:46,120 | INFO     | agent.orchestrator | ===== Étape 14/20 =====
+2026-12-31 00:31:46,120 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:31:49,066 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:31:49,067 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:31:49,067 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:31:53,049 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.92s (mode=exploration)
+2026-12-31 00:31:56,857 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.65s (mode=exploration)
+2026-12-31 00:31:58,655 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:31:58,655 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:31:58,655 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:31:58,656 | INFO     | agent.orchestrator | ===== Étape 15/20 =====
+2026-12-31 00:31:58,656 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:32:00,827 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:32:00,827 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_north remplacé par fallout_click_east
+2026-12-31 00:32:00,828 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-31 00:32:00,828 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-31 00:32:03,993 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.08s (mode=exploration)
+2026-12-31 00:32:10,171 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.03s (mode=exploration)
+2026-12-31 00:32:19,844 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 1.70s (mode=exploration)
+2026-12-31 00:32:20,409 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 138.81, 'delta': (112, 82)}
+2026-12-31 00:32:20,409 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (335, 109), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.07, 'reason': 'silhouette_candidate'}
+2026-12-31 00:32:20,410 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (447, 191), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.076, 'reason': 'silhouette_candidate'}
+2026-12-31 00:32:20,410 | INFO     | agent.fallout.adapter | Action cliquer_droite terminée en 19.58s ; écran_modifié=True
+2026-12-31 00:32:20,410 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 138.81, 'delta': (112, 82)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (335, 109), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.07, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (447, 191), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.076, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 19.582}
+2026-12-31 00:32:20,410 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:32:20,410 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_east exécuté.'
+2026-12-31 00:32:20,410 | INFO     | agent.orchestrator | ===== Étape 16/20 =====
+2026-12-31 00:32:20,410 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:32:23,340 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-31 00:32:23,340 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-31 00:32:23,340 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-31 00:32:29,856 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.44s (mode=exploration)
+2026-12-31 00:32:34,500 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.50s (mode=exploration)
+2026-12-31 00:32:36,278 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:32:36,278 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:32:36,279 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:32:36,279 | INFO     | agent.orchestrator | ===== Étape 17/20 =====
+2026-12-31 00:32:36,279 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:32:38,419 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:32:38,420 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:32:38,420 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:32:44,143 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.66s (mode=exploration)
+2026-12-31 00:32:47,060 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 1.77s (mode=exploration)
+2026-12-31 00:32:57,514 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 4.04s (mode=exploration)
+2026-12-31 00:32:58,127 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 79.71, 'delta': (-32, -73)}
+2026-12-31 00:32:58,127 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (447, 191), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.076, 'reason': 'silhouette_candidate'}
+2026-12-31 00:32:58,128 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}
+2026-12-31 00:32:58,128 | INFO     | agent.fallout.adapter | Action cliquer_haut_droite terminée en 19.71s ; écran_modifié=True
+2026-12-31 00:32:58,128 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 79.71, 'delta': (-32, -73)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (447, 191), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.076, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 19.708}
+2026-12-31 00:32:58,128 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:32:58,128 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north_east exécuté.'
+2026-12-31 00:32:58,129 | INFO     | agent.orchestrator | ===== Étape 18/20 =====
+2026-12-31 00:32:58,129 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:33:00,670 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:33:00,670 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:33:00,670 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:33:05,268 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.52s (mode=exploration)
+2026-12-31 00:33:11,002 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.59s (mode=exploration)
+2026-12-31 00:33:12,889 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:33:12,889 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:33:12,889 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:33:12,889 | INFO     | agent.orchestrator | ===== Étape 19/20 =====
+2026-12-31 00:33:12,889 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:33:15,026 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:33:15,026 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:33:15,026 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:33:18,840 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.75s (mode=exploration)
+2026-12-31 00:33:24,557 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.57s (mode=exploration)
+2026-12-31 00:33:36,161 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 3.65s (mode=exploration)
+2026-12-31 00:33:36,689 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 80.5, 'delta': (-80, -9)}
+2026-12-31 00:33:36,689 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}
+2026-12-31 00:33:36,690 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (335, 109), 'cursor_type': 'inaccessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.07, 'reason': 'silhouette_candidate'}
+2026-12-31 00:33:36,690 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 21.66s ; écran_modifié=True
+2026-12-31 00:33:36,690 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 80.5, 'delta': (-80, -9)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (415, 118), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.54, 'edge_density': 0.027, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': 43, 'ca': 7, 'messages': 'wee ee a ee —f"\neQuick load game\nsuccessfully loaded.', 'cursor_anchor': {'position': (335, 109), 'cursor_type': 'inaccessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.07, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 21.663}
+2026-12-31 00:33:36,690 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:33:36,690 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='fallout_click_north exécuté.'
+2026-12-31 00:33:36,691 | INFO     | agent.orchestrator | ===== Étape 20/20 =====
+2026-12-31 00:33:36,691 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:33:39,465 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-31 00:33:39,465 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-31 00:33:39,465 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-31 00:33:43,290 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.75s (mode=exploration)
+2026-12-31 00:33:47,150 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.71s (mode=exploration)
+2026-12-31 00:33:48,930 | INFO     | agent.orchestrator | Executor : success=False error='Destination inaccessible.' output=None
+2026-12-31 00:33:48,930 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:33:48,930 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Destination inaccessible.'
+2026-12-31 00:33:48,930 | WARNING  | agent.orchestrator | Mission arrêtée : limite de 20 étapes atteinte
+2026-12-31 00:33:48,931 | INFO     | agent | Mission terminée : limit_reached
+2026-12-31 00:33:48,931 | INFO     | agent | Rapport final : Limite d'étapes atteinte.

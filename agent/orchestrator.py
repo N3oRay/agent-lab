@@ -1,6 +1,7 @@
 
 import logging
 
+from agent.core.protocol import Evaluation
 from agent.core.state import MissionState
 from agent.base import AgentError
 from agent.planner import PlannerAgent
@@ -109,11 +110,18 @@ class Orchestrator:
 
                 logger.info("Critic : évaluation du résultat")
 
-                evaluation = self.critic.evaluate(
-                    objective,
-                    proposal,
-                    result,
-                )
+                if self.config.continu:
+                    # Rien à juger : le modèle ne ferait qu'inventer un avis.
+                    evaluation = Evaluation(
+                        result.success, False,
+                        result.error or f"{proposal.tool} exécuté.",
+                    )
+                else:
+                    evaluation = self.critic.evaluate(
+                        objective,
+                        proposal,
+                        result,
+                    )
 
                 # Le petit modèle affirme parfois un progrès inexistant :
                 # un fait mesuré prime sur son commentaire.

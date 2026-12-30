@@ -30,3 +30,19 @@ def test_une_exploration_ne_s_arrete_pas_sur_l_avis_du_modele():
 
     assert etat.status == "limit_reached"
     assert etat.step == 3
+
+
+def test_une_destination_bloquee_est_ecartee_sans_arreter_la_mission():
+    def bloquee():
+        raise RuntimeError("Destination inaccessible.")
+
+    registre = ToolRegistry()
+    registre.register("a", bloquee)
+    registre.register("b", lambda: {"screen_changed": True})
+    agent = Orchestrator(AgentConfig(max_steps=6, continu=True), registre)
+    agent.planner.plan = lambda state, outils: ActionProposal(tool=outils[0])
+    agent.critic.evaluate = lambda *_: 1 / 0  # ne doit pas être appelé
+
+    etat = agent.run("explorer")
+
+    assert etat.status == "limit_reached"
