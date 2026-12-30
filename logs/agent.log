@@ -47,3 +47,101 @@ Traceback (most recent call last):
 agent.base.AgentError: Réponse JSON invalide
 2026-12-30 19:26:55,194 | INFO     | agent | Mission terminée : error
 2026-12-30 19:26:55,194 | INFO     | agent | Rapport final : Réponse JSON invalide
+2026-12-30 19:50:12,366 | INFO     | agent | Lancement de la mission
+2026-12-30 19:50:12,366 | INFO     | agent.orchestrator | Nouvelle mission : Explore les environs et découvre de nouveaux lieux.
+2026-12-30 19:50:12,366 | INFO     | agent.orchestrator | Nombre maximal d'étapes : 20
+2026-12-30 19:50:12,367 | INFO     | agent.orchestrator | ===== Étape 1/20 =====
+2026-12-30 19:50:12,367 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:50:13,149 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-30 19:50:13,149 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-30 19:50:13,150 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-30 19:50:14,991 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 1.12s (mode=exploration)
+2026-12-30 19:50:16,584 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 19:50:16,585 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:50:18,357 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 19:50:18,357 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_click_east' n'a pas été exécutée. Il est nécessaire de vérifier la position du curseur avant d'exécuter cette action."
+2026-12-30 19:50:18,357 | INFO     | agent.orchestrator | ===== Étape 2/20 =====
+2026-12-30 19:50:18,357 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:50:19,676 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-30 19:50:19,676 | WARNING  | agent.orchestrator | Mission bloquée : répétition de fallout_click_east sans effet
+2026-12-30 19:50:19,676 | INFO     | agent | Mission terminée : blocked
+2026-12-30 19:50:19,676 | INFO     | agent | Rapport final : Action répétée sans effet : arrêt.
+2026-12-30 19:50:35,793 | INFO     | agent | Lancement de la mission
+2026-12-30 19:50:35,793 | INFO     | agent.orchestrator | Nouvelle mission : Explore les environs et découvre de nouveaux lieux.
+2026-12-30 19:50:35,793 | INFO     | agent.orchestrator | Nombre maximal d'étapes : 20
+2026-12-30 19:50:35,793 | INFO     | agent.orchestrator | ===== Étape 1/20 =====
+2026-12-30 19:50:35,794 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:50:36,610 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-30 19:50:36,611 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-30 19:50:36,611 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-30 19:50:41,912 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.63s (mode=exploration)
+2026-12-30 19:50:51,534 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 1.95s (mode=exploration)
+2026-12-30 19:50:51,729 | INFO     | agent.fallout.adapter | Action cliquer_droite terminée en 15.12s ; écran_modifié=True
+2026-12-30 19:50:51,729 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': True, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'duration_seconds': 15.118}
+2026-12-30 19:50:51,729 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:50:52,641 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 19:50:52,642 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le joueur n'a pas encore trouvé de nouveaux lieux."
+2026-12-30 19:50:52,642 | INFO     | agent.orchestrator | ===== Étape 2/20 =====
+2026-12-30 19:50:52,642 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:50:53,823 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south' arguments={}
+2026-12-30 19:50:53,823 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south
+2026-12-30 19:50:53,824 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas
+2026-12-30 19:50:57,782 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.90s (mode=exploration)
+2026-12-30 19:51:08,358 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 2.80s (mode=exploration)
+2026-12-30 19:51:08,559 | INFO     | agent.fallout.adapter | Action cliquer_bas terminée en 14.74s ; écran_modifié=True
+2026-12-30 19:51:08,560 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_bas', 'action_executed': True, 'screen_changed': True, 'effect_observed': True, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'duration_seconds': 14.736}
+2026-12-30 19:51:08,560 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:51:09,615 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 19:51:09,615 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Le joueur a maintenant des nouvelles informations sur le lieu où il se trouve.'
+2026-12-30 19:51:09,615 | INFO     | agent.orchestrator | ===== Étape 3/20 =====
+2026-12-30 19:51:09,616 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:51:10,918 | INFO     | agent.orchestrator | Planner : outil='fallout_observe' arguments={}
+2026-12-30 19:51:10,918 | INFO     | agent.orchestrator | Executor : exécution de fallout_observe
+2026-12-30 19:51:15,769 | INFO     | agent.fallout.adapter | Capture/perception agent_observation terminée en 4.78s (mode=exploration)
+2026-12-30 19:51:15,777 | INFO     | agent.fallout.adapter | Observation terminée en 4.86s
+2026-12-30 19:51:15,778 | INFO     | agent.orchestrator | Executor : success=True error='' output={'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.', 'capture': '/home/neoray/IA/tests/agent-lab/data/captures/agent_observation.png'}
+2026-12-30 19:51:15,778 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:51:17,246 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 19:51:17,246 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="La capture de l'environnement a été effectuée, mais l'objectif de découvrir de nouveaux lieux n'a pas été atteint."
+2026-12-30 19:51:17,246 | INFO     | agent.orchestrator | ===== Étape 4/20 =====
+2026-12-30 19:51:17,246 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:51:19,488 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-30 19:51:19,488 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-30 19:51:19,489 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-30 19:51:22,730 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.18s (mode=exploration)
+2026-12-30 19:51:36,878 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 4.03s (mode=exploration)
+2026-12-30 19:51:37,068 | INFO     | agent.fallout.adapter | Action cliquer_haut terminée en 17.58s ; écran_modifié=True
+2026-12-30 19:51:37,068 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'action_executed': True, 'screen_changed': True, 'effect_observed': True, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'duration_seconds': 17.579}
+2026-12-30 19:51:37,068 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:51:38,612 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 19:51:38,613 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le résultat ne répond pas à l'objectif. Il est recommandé de continuer à explorer le terrain."
+2026-12-30 19:51:38,613 | INFO     | agent.orchestrator | ===== Étape 5/20 =====
+2026-12-30 19:51:38,613 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:51:40,473 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 19:51:40,474 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_east
+2026-12-30 19:51:40,474 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_droite
+2026-12-30 19:51:45,304 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.76s (mode=exploration)
+2026-12-30 19:51:57,820 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 2.36s (mode=exploration)
+2026-12-30 19:51:58,026 | INFO     | agent.fallout.adapter | Action cliquer_bas_droite terminée en 17.55s ; écran_modifié=True
+2026-12-30 19:51:58,026 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_bas_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': True, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'duration_seconds': 17.552}
+2026-12-30 19:51:58,026 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:51:58,893 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 19:51:58,895 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Le joueur continue à explorer le terrain.'
+2026-12-30 19:51:58,895 | INFO     | agent.orchestrator | ===== Étape 6/20 =====
+2026-12-30 19:51:58,895 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:52:00,890 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 19:52:00,891 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_east
+2026-12-30 19:52:00,891 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_droite
+2026-12-30 19:52:03,907 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.95s (mode=exploration)
+2026-12-30 19:52:11,856 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 3.57s (mode=exploration)
+2026-12-30 19:52:12,054 | INFO     | agent.fallout.adapter | Action cliquer_bas_droite terminée en 11.16s ; écran_modifié=False
+2026-12-30 19:52:12,054 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_bas_droite', 'action_executed': True, 'screen_changed': False, 'effect_observed': False, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'duration_seconds': 11.163}
+2026-12-30 19:52:12,054 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:52:13,506 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 19:52:13,507 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le joueur a fallout_click_south_east, mais il n'est pas sûr de ce qu'il fait."
+2026-12-30 19:52:13,507 | INFO     | agent.orchestrator | ===== Étape 7/20 =====
+2026-12-30 19:52:13,507 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:52:15,574 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 19:52:15,574 | WARNING  | agent.orchestrator | Mission bloquée : répétition de fallout_click_south_east sans effet
+2026-12-30 19:52:15,574 | INFO     | agent | Mission terminée : blocked
+2026-12-30 19:52:15,574 | INFO     | agent | Rapport final : Action répétée sans effet : arrêt.

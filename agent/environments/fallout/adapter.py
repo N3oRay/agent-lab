@@ -4,6 +4,7 @@
 Réutilise les fonctions existantes de controle.py, perception.py et jouer.py.
 Les actions de déplacement sont limitées à l'exploration.
 """
+import logging
 import time
 
 from PIL import Image
@@ -11,6 +12,9 @@ from PIL import Image
 from agent import controle
 from agent.jouer import CIBLES, agir, a_change
 from agent.perception import percevoir
+
+
+logger = logging.getLogger("agent.fallout.adapter")
 
 
 DIRECTIONS = {
@@ -60,19 +64,31 @@ class FalloutAdapter:
             raise RuntimeError(str(exc)) from exc
 
     def _capture(self, zone, nom):
+        debut = time.monotonic()
         chemin = controle.capturer(zone, nom)
-        return chemin, percevoir(str(chemin))
+        observation = percevoir(str(chemin))
+        logger.info(
+            "Capture/perception %s terminée en %.2fs (mode=%s)",
+            nom,
+            time.monotonic() - debut,
+            observation.get("mode"),
+        )
+        return chemin, observation
 
     def observe(self):
         """Retourne l'état perceptible du jeu."""
+        debut = time.monotonic()
         ident, zone = self._window()
         chemin, observation = self._capture(zone, "agent_observation")
         self._assert_active(ident)
 
         observation["capture"] = str(chemin)
+        logger.info("Observation terminée en %.2fs", time.monotonic() - debut)
         return observation
 
     def _perform(self, action):
+        debut = time.monotonic()
+        logger.info("Début action Fallout : %s", action)
         ident, zone = self._window()
 
         avant_path, avant = self._capture(zone, "agent_avant")
@@ -115,16 +131,28 @@ class FalloutAdapter:
             zone_apres, "agent_apres"
         )
 
-        effet = a_change(
-            Image.open(avant_path),
-            Image.open(apres_path),
+        with Image.open(avant_path) as image_avant, Image.open(apres_path) as image_apres:
+            ecran_modifie = a_change(image_avant, image_apres)
+
+        duree = time.monotonic() - debut
+        logger.info(
+            "Action %s terminée en %.2fs ; écran_modifié=%s",
+            action,
+            duree,
+            bool(ecran_modifie),
         )
 
         return {
             "action": action,
-            "effect_observed": bool(effet),
+            "action_executed": True,
+            "screen_changed": bool(ecran_modifie),
+            # Compatibilité : ce champ décrit un changement visuel, pas un déplacement.
+            "effect_observed": bool(ecran_modifie),
+            # Aucun détecteur de position du joueur n'est encore disponible.
+            "movement_confirmed": "unknown",
             "before": avant,
             "after": apres,
+            "duration_seconds": round(duree, 3),
         }
 
     def click_direction(self, direction):

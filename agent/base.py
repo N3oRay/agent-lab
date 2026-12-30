@@ -1,6 +1,11 @@
 
 import json
+import logging
+
 from agent.llm import demander
+
+
+logger = logging.getLogger("agent.base")
 
 
 class AgentError(Exception):
@@ -26,13 +31,34 @@ class BaseAgent:
         except Exception as exc:
             raise AgentError(str(exc)) from exc
 
-    def ask_json(self, system, prompt):
-        try:
-            result = json.loads(self.ask(system, prompt))
-        except (ValueError, TypeError) as exc:
-            raise AgentError("Réponse JSON invalide") from exc
+    def ask_json(self, system, prompt, retries=2):
+        """Demande un objet JSON et retente en cas de réponse mal formée."""
+        current_prompt = prompt
+        last_error = None
 
-        if not isinstance(result, dict):
-            raise AgentError("Objet JSON attendu")
+        for attempt in range(retries + 1):
+            raw = self.ask(system, current_prompt)
+            try:
+                result = json.loads(raw)
+                if not isinstance(result, dict):
+                    raise ValueError("Objet JSON attendu")
+                return result
+            except (ValueError, TypeError) as exc:
+                last_error = exc
+                logger.warning(
+                    "Réponse JSON invalide (tentative %d/%d) : %s",
+                    attempt + 1,
+                    retries + 1,
+                    repr(raw)[:1000],
+                )
+                if attempt < retries:
+                    current_prompt = (
+                        prompt
+                        + "\n\nLa réponse précédente n'était pas un JSON valide. "
+                        + "Réponds à nouveau avec un unique objet JSON valide, "
+                        + "sans commentaire ni bloc Markdown.\n"
+                        + "Réponse précédente (à corriger) :\n"
+                        + str(raw)[:3000]
+                    )
 
-        return result
+        raise AgentError("Réponse JSON invalide après plusieurs tentatives") from last_error
