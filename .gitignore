@@ -1,6 +1,8 @@
 workspace/
 data/
 __pycache__/
+brouillons/
+propositions/
 .venv/
 .pytest_cache/
 *.gguf
