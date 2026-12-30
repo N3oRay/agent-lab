@@ -1,5 +1,6 @@
 """Explore en suivant la position du personnage sur une carte."""
 import argparse
+import re
 import time
 from pathlib import Path
 
@@ -9,23 +10,36 @@ from . import controle, sauvegarde
 from .carte import Carte, decalage
 from .infos import point_rouge
 from .jouer import CIBLES, a_change, agir
-from .perception import mode, normaliser
+from .perception import mode, normaliser, percevoir
 
 FICHIER = Path(__file__).resolve().parent.parent / "data" / "carte.json"
+JOURNAL = FICHIER.with_name("journal.md")
+A_FERMER = ("inventaire", "fouille", "sauvegarde", "carte")
 
 
-def main():
-    p = argparse.ArgumentParser(prog="agent.explorer")
-    p.add_argument("--pas", type=int, default=20)
-    p.add_argument("--emplacement", type=int, choices=range(1, 11),
-                   help="recharge cette sauvegarde et complète la carte existante")
-    p.add_argument("--titre", default="FALLOUT")
-    a = p.parse_args()
+def noter_messages(texte: str, fichier: Path = JOURNAL) -> list[str]:
+    """Ajoute au journal les phrases du jeu (« You see: … ») encore inconnues."""
+    connues = set(fichier.read_text(encoding="utf-8").splitlines()) if fichier.exists() else set()
+    neuves = []
+    for phrase in re.findall(r"You [A-Za-z].*", texte):
+        ligne = f"- {phrase.strip()}"
+        if ligne not in connues:
+            connues.add(ligne)
+            neuves.append(ligne)
+    if neuves:
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        with fichier.open("a", encoding="utf-8") as f:
+            f.write("\n".join(neuves) + "\n")
+    return neuves
 
-    if a.emplacement:
-        sauvegarde.lancer("charger", a.emplacement, a.titre)
-    carte = Carte.charger(FICHIER) if a.emplacement else Carte()
-    ident, _ = controle.trouver_fenetre(a.titre)
+
+def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = None,
+             objectif: int | None = None) -> dict:
+    """Explore vers l'inconnu ; s'arrête à `objectif` cases nouvelles ou après `pas`."""
+    if emplacement:
+        sauvegarde.lancer("charger", emplacement, titre)
+    carte = Carte.charger(FICHIER) if emplacement else Carte()
+    ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
 
     def verifier():
@@ -33,7 +47,7 @@ def main():
             raise SystemExit("Le jeu n'est plus au premier plan : arrêt.")
 
     def voir():
-        _, zone = controle.trouver_fenetre(a.titre)
+        _, zone = controle.trouver_fenetre(titre)
         return zone, normaliser(Image.open(controle.capturer(zone, "explorer")))
 
     def centrer():
@@ -59,19 +73,34 @@ def main():
         time.sleep(2)
         return mode(voir()[1]) == "exploration"
 
-    for i in range(1, a.pas + 1):
+    nouvelles, pannes, faits = 0, 0, 0
+    raison = "limite de pas atteinte"
+    for i in range(1, pas + 1):
         zone, avant = centrer()
         if mode(avant) == "combat":
             if not quitter_combat():
-                print("Combat en cours, ennemis proches : arrêt. Terminez-le à la main.")
+                raison = "combat en cours, à terminer à la main"
                 break
             zone, avant = centrer()
+        if mode(avant) in A_FERMER:  # écran resté ouvert : on le referme
+            verifier()
+            agir("fermer", ident, zone)
+            zone, avant = centrer()
         if mode(avant) != "exploration":
-            print(f"Mode {mode(avant)} : arrêt.")
+            raison = f"mode {mode(avant)} non géré"
             break
         action = carte.choisir(CIBLES)
         verifier()
         clic = agir(action, ident, zone)
+        # Un curseur introuvable est une panne, pas un obstacle.
+        perdu = not clic and controle.type_curseur(
+            Image.open(controle.DOSSIER / "curseur.png")) == "unknown"
+        pannes = pannes + 1 if perdu else 0
+        if pannes >= 3:
+            raison = "curseur introuvable trois fois"
+            break
+        if perdu:
+            continue
         # Attendre la fin de la marche : deux images identiques de suite.
         precedente = voir()[1]
         for _ in range(8):
@@ -82,21 +111,40 @@ def main():
             precedente = image
         _, apres = centrer()
         if mode(apres) != "exploration":
-            print(f"Mode {mode(apres)} : arrêt.")
-            break
+            continue  # traité au début du pas suivant
         dx, dy, nettete = decalage(avant, apres)
         if nettete < 8:
-            print(f"[{i}] {action} : position incertaine, arrêt (nettete {nettete:.0f})")
+            raison = f"position incertaine (netteté {nettete:.0f})"
             break
         # Le décor glisse à l'opposé du déplacement du personnage.
         neuve = carte.noter(action, -dx, -dy) if clic else carte.noter(action, 0, 0)
-        print(f"[{i}/{a.pas}] {action} : déplacement ({-dx},{-dy}), netteté {nettete:.0f}"
+        print(f"[{i}/{pas}] {action} : déplacement ({-dx},{-dy}), netteté {nettete:.0f}"
               f"{', case nouvelle' if neuve else ''}")
         carte.enregistrer(FICHIER)
+        faits, nouvelles = i, nouvelles + neuve
+        for ligne in noter_messages(percevoir(str(controle.DOSSIER / "explorer.png"))["messages"]):
+            print(f"    noté : {ligne[2:]}")
+        if objectif and nouvelles >= objectif:
+            raison = "objectif atteint"
+            break
         if i % 5 == 0:  # repère absolu, pour contrôler la dérive de l'estimation
             print(f"    minicarte : {minicarte()}")
 
     print(f"{len(carte.visites)} cases visitées (@ = position)\n{carte.dessin()}")
+    return {"atteint": raison == "objectif atteint", "raison": raison,
+            "cases_nouvelles": nouvelles, "pas": faits}
+
+
+def main():
+    p = argparse.ArgumentParser(prog="agent.explorer")
+    p.add_argument("--pas", type=int, default=20)
+    p.add_argument("--objectif", type=int, help="nombre de cases nouvelles à découvrir")
+    p.add_argument("--emplacement", type=int, choices=range(1, 11),
+                   help="recharge cette sauvegarde et complète la carte existante")
+    p.add_argument("--titre", default="FALLOUT")
+    a = p.parse_args()
+    bilan = explorer(a.pas, a.titre, a.emplacement, a.objectif)
+    print("Bilan :", bilan)
 
 
 if __name__ == "__main__":
