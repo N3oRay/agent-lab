@@ -137,7 +137,7 @@ def agir(action: str, ident: str, zone: dict) -> bool:
         dx = abs(cible[0] - vu[0])
         dy = abs(cible[1] - vu[1])
 
-        if dx > 8 or dy > 8:
+        if dx > 10 or dy > 10:
             print(
                 f"  clic annulé : curseur trop éloigné "
                 f"(position={vu}, cible={cible})",

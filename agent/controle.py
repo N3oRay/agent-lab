@@ -116,7 +116,7 @@ def viser(cible, observer, deplacer, echelle, essais: int = 12):
         dx = cible[0] - position[0]
         dy = cible[1] - position[1]
 
-        if abs(dx) <= 6 and abs(dy) <= 6:
+        if abs(dx) <= 10 and abs(dy) <= 10:
             return True, position
 
         deplacer(
