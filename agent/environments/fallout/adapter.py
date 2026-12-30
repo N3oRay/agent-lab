@@ -11,7 +11,11 @@ from PIL import Image
 
 from agent import controle
 from agent.jouer import CIBLES, agir, a_change
-from agent.perception import percevoir
+from agent.perception import (
+    percevoir,
+    detecter_ancrage_joueur,
+    detecter_presence_joueur,
+)
 
 
 logger = logging.getLogger("agent.fallout.adapter")
@@ -133,6 +137,46 @@ class FalloutAdapter:
 
         with Image.open(avant_path) as image_avant, Image.open(apres_path) as image_apres:
             ecran_modifie = a_change(image_avant, image_apres)
+
+            ancrage_avant = detecter_ancrage_joueur(image_avant)
+            ancrage_apres = detecter_ancrage_joueur(image_apres)
+
+            presence_avant = (
+                detecter_presence_joueur(
+                    image_avant,
+                    ancrage_avant["position"],
+                )
+                if ancrage_avant["cursor_type"] == "accessible"
+                and ancrage_avant["position"] is not None
+                else {"detected": False, "reason": "cursor_unavailable"}
+            )
+
+            presence_apres = (
+                detecter_presence_joueur(
+                    image_apres,
+                    ancrage_apres["position"],
+                )
+                if ancrage_apres["cursor_type"] == "accessible"
+                and ancrage_apres["position"] is not None
+                else {"detected": False, "reason": "cursor_unavailable"}
+            )
+
+        avant["cursor_anchor"] = ancrage_avant
+        avant["player_presence_candidate"] = presence_avant
+
+        apres["cursor_anchor"] = ancrage_apres
+        apres["player_presence_candidate"] = presence_apres
+
+        logger.info(
+            "[PERCEPTION] avant curseur=%s présence=%s",
+            ancrage_avant,
+            presence_avant,
+        )
+        logger.info(
+            "[PERCEPTION] après curseur=%s présence=%s",
+            ancrage_apres,
+            presence_apres,
+        )
 
         duree = time.monotonic() - debut
         logger.info(
