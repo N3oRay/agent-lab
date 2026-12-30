@@ -287,43 +287,68 @@ def detecter_ancrage_joueur(image: Image.Image) -> dict:
         }
 
     # Recherche d'une croix sombre dans l'hexagone.
-    diagonales = 0
+    # Même logique de détection que controle.type_curseur().
+    droite_exclue = droite + 1
+    bas_exclu = bas + 1
 
-    for t in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75):
-        for x, y in (
-            (round(gauche + t * largeur_bbox),
-             round(haut + t * hauteur_bbox)),
-            (round(droite - t * largeur_bbox),
-             round(haut + t * hauteur_bbox)),
-        ):
-            sombre = False
+    def pixel_sombre(x, y):
+        r, g, b = pixels[x, y]
+        return max(r, g, b) < 85
 
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    px, py = x + dx, y + dy
+    def diagonale_presente(inverse=False):
+        points_sombres = 0
 
-                    if 0 <= px < largeur and 0 <= py < hauteur:
-                        r, g, b = pixels[px, py]
+        for t in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75):
+            x = round(gauche + largeur_bbox * t)
 
-                        if max(r, g, b) < 85:
-                            sombre = True
+            if inverse:
+                y = round(bas_exclu - hauteur_bbox * t)
+            else:
+                y = round(haut + hauteur_bbox * t)
 
-            if sombre:
-                diagonales += 1
+            trouve = any(
+                pixel_sombre(px, py)
+                for px in range(
+                    max(gauche, x - 1),
+                    min(droite_exclue, x + 2),
+                )
+                for py in range(
+                    max(haut, y - 1),
+                    min(bas_exclu, y + 2),
+                )
+            )
 
-    if diagonales >= 8:
-        return {
-            "position": None,
-            "cursor_type": "inaccessible",
-            "confidence": 0.0,
-        }
+            if trouve:
+                points_sombres += 1
+
+        return points_sombres
+
+    centre_x = (gauche + droite) // 2
+    centre_y = (haut + bas) // 2
+
+    centre_sombre = any(
+        pixel_sombre(x, y)
+        for x in range(centre_x - 1, centre_x + 2)
+        for y in range(centre_y - 1, centre_y + 2)
+    )
+
+    diagonale_1 = diagonale_presente()
+    diagonale_2 = diagonale_presente(inverse=True)
+
+    inaccessible = (
+        diagonale_1 >= 4
+        and diagonale_2 >= 4
+        and centre_sombre
+    )
 
     return {
         "position": (
             (gauche + droite) // 2,
             (haut + bas) // 2,
         ),
-        "cursor_type": "accessible",
+        "cursor_type": (
+            "inaccessible" if inaccessible else "accessible"
+        ),
         "confidence": 0.7,
     }
 
