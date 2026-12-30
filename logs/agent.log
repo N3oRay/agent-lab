@@ -426,3 +426,24 @@ agent.base.AgentError: Réponse JSON invalide
 2026-12-30 21:34:36,816 | WARNING  | agent.orchestrator | Mission bloquée : répétition de fallout_click_east sans effet
 2026-12-30 21:34:36,817 | INFO     | agent | Mission terminée : blocked
 2026-12-30 21:34:36,817 | INFO     | agent | Rapport final : Action répétée sans effet : arrêt.
+2026-12-30 22:19:54,060 | INFO     | agent | Lancement de la mission
+2026-12-30 22:19:54,060 | INFO     | agent.orchestrator | Nouvelle mission : Explore les environs et découvre de nouveaux lieux.
+2026-12-30 22:19:54,061 | INFO     | agent.orchestrator | Nombre maximal d'étapes : 20
+2026-12-30 22:19:54,061 | INFO     | agent.orchestrator | ===== Étape 1/20 =====
+2026-12-30 22:19:54,061 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 22:19:55,107 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south' arguments={}
+2026-12-30 22:19:55,107 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south
+2026-12-30 22:19:55,108 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas
+2026-12-30 22:20:01,408 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.63s (mode=exploration)
+2026-12-30 22:20:16,973 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 2.69s (mode=exploration)
+2026-12-30 22:20:17,170 | INFO     | agent.fallout.adapter | Action cliquer_bas terminée en 22.06s ; écran_modifié=True
+2026-12-30 22:20:17,171 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_bas', 'action_executed': True, 'screen_changed': True, 'effect_observed': False, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'duration_seconds': 22.062}
+2026-12-30 22:20:17,171 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 22:20:18,544 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 22:20:18,544 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le résultat ne répond pas à l'objectif initial."
+2026-12-30 22:20:18,544 | INFO     | agent.orchestrator | ===== Étape 2/20 =====
+2026-12-30 22:20:18,545 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 22:20:19,925 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south' arguments={}
+2026-12-30 22:20:19,926 | WARNING  | agent.orchestrator | Mission bloquée : répétition de fallout_click_south sans effet
+2026-12-30 22:20:19,926 | INFO     | agent | Mission terminée : blocked
+2026-12-30 22:20:19,926 | INFO     | agent | Rapport final : Action répétée sans effet : arrêt.

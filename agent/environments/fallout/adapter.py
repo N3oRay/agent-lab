@@ -147,7 +147,7 @@ class FalloutAdapter:
             "action_executed": True,
             "screen_changed": bool(ecran_modifie),
             # Compatibilité : ce champ décrit un changement visuel, pas un déplacement.
-            "effect_observed": bool(ecran_modifie),
+            "effect_observed": False,
             # Aucun détecteur de position du joueur n'est encore disponible.
             "movement_confirmed": "unknown",
             "before": avant,
@@ -191,4 +191,3 @@ def register_fallout_tools(registry, titre="FALLOUT", pause=3.0):
     )
 
     return adapter
-
