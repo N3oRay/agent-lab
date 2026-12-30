@@ -159,6 +159,59 @@ def zone_candidate_joueur(
 
     return image.crop((gauche, haut, droite, bas))
 
+def detecter_presence_joueur(
+    image: Image.Image,
+    curseur: tuple[int, int],
+) -> dict:
+    """
+    Recherche une silhouette au-dessus du curseur accessible.
+
+    Détecteur expérimental : ne confirme pas encore l'identité
+    du personnage, seulement une présence compatible.
+    """
+    zone = zone_candidate_joueur(image, curseur)
+
+    if zone is None:
+        return {
+            "detected": False,
+            "confidence": 0.0,
+            "reason": "zone_invalide",
+        }
+
+    gris = zone.convert("L")
+    largeur, hauteur = gris.size
+
+    # Analyse de la densité de transitions de luminosité.
+    transitions = 0
+    total = 0
+
+    for y in range(1, hauteur):
+        for x in range(1, largeur):
+            courant = gris.getpixel((x, y))
+            gauche = gris.getpixel((x - 1, y))
+            haut = gris.getpixel((x, y - 1))
+
+            if abs(courant - gauche) > 35:
+                transitions += 1
+
+            if abs(courant - haut) > 35:
+                transitions += 1
+
+            total += 2
+
+    densite = transitions / total if total else 0.0
+
+    # Le décor seul ne suffit pas : on exige une densité
+    # de contours minimale, à calibrer sur les captures.
+    detecte = densite > 0.02
+
+    return {
+        "detected": detecte,
+        "score": round(min(densite / 0.05, 1.0), 2),
+        "edge_density": round(densite, 3),
+        "reason": "silhouette_candidate" if detecte else "no_candidate",
+    }
+
 def detecter_ancrage_joueur(image: Image.Image) -> dict:
     """
     Détecte le curseur rouge accessible servant de repère
