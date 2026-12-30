@@ -7,6 +7,7 @@ from PIL import Image
 
 from . import controle, sauvegarde
 from .carte import Carte, decalage
+from .infos import point_rouge
 from .jouer import CIBLES, a_change, agir
 from .perception import mode, normaliser
 
@@ -41,8 +42,30 @@ def main():
         time.sleep(1)
         return voir()
 
+    def minicarte():
+        verifier()
+        sauvegarde.appuyer("Tab")
+        time.sleep(1.5)
+        point = point_rouge(voir()[1])
+        verifier()
+        sauvegarde.appuyer("Tab")
+        time.sleep(1)
+        return point
+
+    def quitter_combat() -> bool:
+        """Entrée met fin au combat, sauf si des ennemis sont proches."""
+        verifier()
+        sauvegarde.appuyer("Return")
+        time.sleep(2)
+        return mode(voir()[1]) == "exploration"
+
     for i in range(1, a.pas + 1):
         zone, avant = centrer()
+        if mode(avant) == "combat":
+            if not quitter_combat():
+                print("Combat en cours, ennemis proches : arrêt. Terminez-le à la main.")
+                break
+            zone, avant = centrer()
         if mode(avant) != "exploration":
             print(f"Mode {mode(avant)} : arrêt.")
             break
@@ -70,6 +93,8 @@ def main():
         print(f"[{i}/{a.pas}] {action} : déplacement ({-dx},{-dy}), netteté {nettete:.0f}"
               f"{', case nouvelle' if neuve else ''}")
         carte.enregistrer(FICHIER)
+        if i % 5 == 0:  # repère absolu, pour contrôler la dérive de l'estimation
+            print(f"    minicarte : {minicarte()}")
 
     print(f"{len(carte.visites)} cases visitées (@ = position)\n{carte.dessin()}")
 

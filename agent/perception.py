@@ -134,7 +134,9 @@ def mode(image) -> str:
         return "inventaire"
     if _part(image, BOUTON_DONE, rouge) > 0.07:
         return "fouille"
-    if _part(image, COMBAT, lambda r, g, b: g > 170 and r < 120 and b < 120) > 0.01:
+    # Les voyants TURN/CMBT sont plus ternes selon la taille de la fenêtre.
+    vert = lambda s: _part(image, COMBAT, lambda r, g, b: g > s and r < 120 and b < 120)
+    if vert(170) > 0.01 or vert(110) > 0.02:
         return "combat"
     return "exploration"
 
