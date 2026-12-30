@@ -1,2 +1,2 @@
 Écris la fonction `hexagones_voisins`.
-Détermine les voisins hexagonaux d'une case donnée.
+Définir les voisins d'une case hexagonale

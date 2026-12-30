@@ -1,2 +1,2 @@
 Écris la fonction `hexagones_distance`.
-Calcule la distance entre deux cases hexagonales.
+Calculer la distance entre deux cases hexagonales
