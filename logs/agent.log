@@ -1,3 +1,49 @@
 2026-12-30 19:15:35,188 | INFO     | agent | Lancement de la mission
 2026-12-30 19:16:32,965 | INFO     | agent | Mission terminée : blocked
 2026-12-30 19:16:32,965 | INFO     | agent | Rapport final : Action répétée sans effet : arrêt.
+2026-12-30 19:25:51,064 | INFO     | agent | Lancement de la mission
+2026-12-30 19:25:51,064 | INFO     | agent.orchestrator | Nouvelle mission : Explore les environs et découvre de nouveaux lieux.
+2026-12-30 19:25:51,065 | INFO     | agent.orchestrator | Nombre maximal d'étapes : 20
+2026-12-30 19:25:51,065 | INFO     | agent.orchestrator | ===== Étape 1/20 =====
+2026-12-30 19:25:51,065 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:25:52,012 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-30 19:25:52,012 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-30 19:26:18,661 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_droite', 'effect_observed': True, 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}}
+2026-12-30 19:26:18,661 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:26:20,285 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le résultat ne répond pas complètement à l'objectif. L'agent a cliqué dans le nord-est, mais il n'a pas découvert de nouveaux lieux."
+2026-12-30 19:26:20,286 | INFO     | agent.orchestrator | ===== Étape 2/20 =====
+2026-12-30 19:26:20,286 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 19:26:21,340 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-30 19:26:21,340 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-30 19:26:40,859 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_haut', 'effect_observed': True, 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.'}}
+2026-12-30 19:26:40,859 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 19:26:55,186 | ERROR    | agent.orchestrator | Erreur de l'agent à l'étape 2
+Traceback (most recent call last):
+  File "/home/neoray/IA/tests/agent-lab/agent/base.py", line 31, in ask_json
+    result = json.loads(self.ask(system, prompt))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Unterminated string starting at: line 5 column 13 (char 152)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/neoray/IA/tests/agent-lab/agent/orchestrator.py", line 101, in run
+    evaluation = self.critic.evaluate(
+                 ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/neoray/IA/tests/agent-lab/agent/critic.py", line 32, in evaluate
+    data = self.ask_json(
+           ^^^^^^^^^^^^^^
+  File "/home/neoray/IA/tests/agent-lab/agent/base.py", line 33, in ask_json
+    raise AgentError("Réponse JSON invalide") from exc
+agent.base.AgentError: Réponse JSON invalide
+2026-12-30 19:26:55,194 | INFO     | agent | Mission terminée : error
+2026-12-30 19:26:55,194 | INFO     | agent | Rapport final : Réponse JSON invalide
