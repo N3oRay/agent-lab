@@ -9,25 +9,21 @@ def choisir(actions: List[str], historique: List[List[str]]) -> str:
     # Si plusieurs actions ont le même nombre d'effets positifs, choisir la première
     return actions[0]
 
+# Tests à réussir
+from solution import choisir
+
+A = ["cliquer_haut", "cliquer_bas", "inventaire"]
+
+def test_debut():
+    assert choisir(A, []) in A
+
+def test_long_historique():
+    h = [["cliquer_haut", False, False], ["cliquer_bas", True, True]] * 20
+    assert choisir(A, h) in A
+
+def test_choix_unique():
+    assert choisir(["fermer"], [["inventaire", True, False]]) == "fermer"
+
 Dernier essai :
-cliquer_bas_droite effet=False nouveau=False
-inventaire effet=True nouveau=False
-fermer effet=True nouveau=False
-cliquer_haut effet=False nouveau=False
-cliquer_bas effet=False nouveau=False
-cliquer_gauche effet=False nouveau=False
-cliquer_droite effet=False nouveau=False
-cliquer_haut_gauche effet=False nouveau=False
-cliquer_haut_droite effet=False nouveau=False
-cliquer_bas_gauche effet=False nouveau=False
-cliquer_bas_droite effet=False nouveau=False
-inventaire effet=True nouveau=False
-fermer effet=True nouveau=False
-cliquer_haut effet=False nouveau=False
-cliquer_bas effet=False nouveau=False
-cliquer_gauche effet=False nouveau=False
-cliquer_droite effet=False nouveau=False
-cliquer_haut_gauche effet=False nouveau=False
-cliquer_haut_droite effet=False nouveau=False
-cliquer_bas_gauche effet=False nouveau=False
+
 Corrige sa faiblesse principale.
