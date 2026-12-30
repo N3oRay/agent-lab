@@ -10,7 +10,7 @@ import time
 from PIL import Image
 
 from agent import controle
-from agent.jouer import CIBLES, agir, a_change
+from agent.jouer import CIBLES, agir, a_change, recentrer
 from agent.perception import (
     percevoir,
     detecter_ancrage_joueur,
@@ -98,6 +98,11 @@ class FalloutAdapter:
 
         avant_path, avant = self._capture(zone, "agent_avant")
         mode = avant["mode"]
+
+        if action in CIBLES and mode == "exploration":
+            recentrer(ident)
+            avant_path, avant = self._capture(zone, "agent_avant")
+            mode = avant["mode"]
 
         if action in CIBLES and mode != "exploration":
             raise RuntimeError(

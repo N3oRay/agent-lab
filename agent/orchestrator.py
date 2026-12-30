@@ -21,8 +21,7 @@ class Orchestrator:
 
     def run(self, objective):
         state = MissionState(objective=objective)
-        previous_action = None
-        previous_action_had_no_effect = False
+        sans_effet = set()  # outils écartés jusqu'à la prochaine action utile
 
         logger.info("Nouvelle mission : %s", objective)
         logger.info("Nombre maximal d'étapes : %s", self.config.max_steps)
@@ -33,10 +32,16 @@ class Orchestrator:
             try:
                 logger.info("Planner : préparation d'une proposition")
 
-                proposal = self.planner.plan(
-                    state,
-                    self.registry.describe(),
-                )
+                disponibles = [
+                    t for t in self.registry.describe() if t not in sans_effet
+                ]
+                if not disponibles:
+                    state.status = "blocked"
+                    state.final_report = "Toutes les actions sont sans effet : arrêt."
+                    logger.warning("Mission bloquée : plus aucune action utile")
+                    return state
+
+                proposal = self.planner.plan(state, disponibles)
 
                 logger.info(
                     "Planner : outil=%r arguments=%s",
@@ -50,21 +55,10 @@ class Orchestrator:
                     logger.warning("Mission bloquée : aucune action proposée")
                     return state
 
-                signature = (
-                    proposal.tool,
-                    repr(sorted(proposal.arguments.items())),
-                )
-
-                if signature == previous_action and previous_action_had_no_effect:
-                    state.status = "blocked"
-                    state.final_report = "Action répétée sans effet : arrêt."
-                    logger.warning(
-                        "Mission bloquée : répétition de %s sans effet",
-                        proposal.tool,
-                    )
-                    return state
-
-                previous_action = signature
+                if proposal.tool in sans_effet:
+                    logger.warning("Outil déjà sans effet : %s remplacé par %s",
+                                   proposal.tool, disponibles[0])
+                    proposal.tool, proposal.arguments = disponibles[0], {}
 
                 logger.info("Executor : exécution de %s", proposal.tool)
                 result = self.executor.execute(proposal)
@@ -76,14 +70,15 @@ class Orchestrator:
                     repr(result.output)[:3000],
                 )
 
-                previous_action_had_no_effect = (
-                    not result.success
-                    or (
-                        isinstance(result.output, dict)
-                        and result.output.get("effect_observed") is False
-                        and result.output.get("movement_candidate", {}).get("movement_confirmed") is False
-                    )
+                inutile = not result.success or (
+                    isinstance(result.output, dict)
+                    and result.output.get("screen_changed") is False
                 )
+                if inutile:
+                    sans_effet.add(proposal.tool)
+                elif (isinstance(result.output, dict)
+                        and result.output.get("screen_changed")):
+                    sans_effet.clear()
 
                 state.record_action({
                     "tool": proposal.tool,
@@ -105,7 +100,12 @@ class Orchestrator:
                     result,
                 )
 
-                state.feedback = evaluation.feedback
+                # Le petit modèle affirme parfois un progrès inexistant :
+                # un fait mesuré prime sur son commentaire.
+                state.feedback = (
+                    f"{proposal.tool} n'a eu aucun effet : choisis autre chose."
+                    if inutile else evaluation.feedback
+                )
 
                 logger.info(
                     "Critic : goal_reached=%s feedback=%r",

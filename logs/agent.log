@@ -886,3 +886,239 @@ agent.base.AgentError: Réponse JSON invalide
 2026-12-30 23:30:50,044 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_east
 2026-12-30 23:30:50,045 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_droite
 2026-12-30 23:30:56,228 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.13s (mode=exploration)
+2026-12-30 23:55:50,626 | INFO     | agent | Lancement de la mission
+2026-12-30 23:55:50,626 | INFO     | agent.orchestrator | Nouvelle mission : Explore les environs et découvre de nouveaux lieux.
+2026-12-30 23:55:50,627 | INFO     | agent.orchestrator | Nombre maximal d'étapes : 20
+2026-12-30 23:55:50,627 | INFO     | agent.orchestrator | ===== Étape 1/20 =====
+2026-12-30 23:55:50,627 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:55:51,954 | INFO     | agent.orchestrator | Planner : outil='fallout_click_east' arguments={}
+2026-12-30 23:55:51,954 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-30 23:55:51,955 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-30 23:55:57,053 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.41s (mode=exploration)
+2026-12-30 23:56:00,558 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.35s (mode=exploration)
+2026-12-30 23:56:21,211 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 5.51s (mode=exploration)
+2026-12-30 23:56:21,754 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 77.88, 'delta': (32, -71)}
+2026-12-30 23:56:21,754 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (431, 250), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': False, 'score': 0.03, 'edge_density': 0.002, 'reason': 'no_candidate'}
+2026-12-30 23:56:21,754 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (463, 179), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.067, 'reason': 'silhouette_candidate'}
+2026-12-30 23:56:21,754 | INFO     | agent.fallout.adapter | Action cliquer_droite terminée en 29.80s ; écran_modifié=True
+2026-12-30 23:56:21,755 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_droite', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 77.88, 'delta': (32, -71)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.', 'cursor_anchor': {'position': (431, 250), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': False, 'score': 0.03, 'edge_density': 0.002, 'reason': 'no_candidate'}}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.', 'cursor_anchor': {'position': (463, 179), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.067, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 29.8}
+2026-12-30 23:56:21,755 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:56:23,601 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 23:56:23,603 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'agent n'a pas atteint l'objectif de découvrir de nouveaux lieux."
+2026-12-30 23:56:23,603 | INFO     | agent.orchestrator | ===== Étape 2/20 =====
+2026-12-30 23:56:23,605 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:56:25,202 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south' arguments={}
+2026-12-30 23:56:25,203 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south
+2026-12-30 23:56:25,203 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas
+2026-12-30 23:56:27,412 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.14s (mode=exploration)
+2026-12-30 23:56:32,670 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.11s (mode=exploration)
+2026-12-30 23:56:45,066 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 2.57s (mode=exploration)
+2026-12-30 23:56:45,630 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': True, 'reason': 'position_changed', 'distance': 180.6, 'delta': (-144, 109)}
+2026-12-30 23:56:45,630 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': (463, 178), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 1.0, 'edge_density': 0.055, 'reason': 'silhouette_candidate'}
+2026-12-30 23:56:45,630 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': (319, 287), 'cursor_type': 'accessible', 'confidence': 0.7} présence={'detected': True, 'score': 0.47, 'edge_density': 0.023, 'reason': 'silhouette_candidate'}
+2026-12-30 23:56:45,630 | INFO     | agent.fallout.adapter | Action cliquer_bas terminée en 20.43s ; écran_modifié=True
+2026-12-30 23:56:45,631 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'cliquer_bas', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': True, 'reason': 'position_changed', 'distance': 180.6, 'delta': (-144, 109)}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.', 'cursor_anchor': {'position': (463, 178), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 1.0, 'edge_density': 0.055, 'reason': 'silhouette_candidate'}}, 'after': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'ee ee tt Oe —f"\neGanme Loaded.', 'cursor_anchor': {'position': (319, 287), 'cursor_type': 'accessible', 'confidence': 0.7}, 'player_presence_candidate': {'detected': True, 'score': 0.47, 'edge_density': 0.023, 'reason': 'silhouette_candidate'}}, 'duration_seconds': 20.428}
+2026-12-30 23:56:45,631 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:56:47,452 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 23:56:47,452 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'agent n'a pas atteint l'objectif de découvrir de nouveaux lieux."
+2026-12-30 23:56:47,453 | INFO     | agent.orchestrator | ===== Étape 3/20 =====
+2026-12-30 23:56:47,453 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:56:49,426 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-30 23:56:49,426 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-30 23:56:49,426 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-30 23:57:02,160 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 12.67s (mode=exploration)
+2026-12-30 23:57:09,377 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.07s (mode=exploration)
+2026-12-30 23:57:14,682 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:57:14,682 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:57:15,823 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:57:15,823 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_click_north' a échoué, car la position du curseur n'est pas validée."
+2026-12-30 23:57:15,824 | INFO     | agent.orchestrator | ===== Étape 4/20 =====
+2026-12-30 23:57:15,824 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:57:17,671 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-30 23:57:17,671 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_north remplacé par fallout_click_east
+2026-12-30 23:57:17,671 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-30 23:57:17,672 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-30 23:57:22,297 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.55s (mode=exploration)
+2026-12-30 23:57:28,085 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.64s (mode=exploration)
+2026-12-30 23:57:30,103 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:57:30,103 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:57:31,842 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:57:31,843 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_click_east' n'a pas été exécutée avec succès. La position du curseur n'est pas validée."
+2026-12-30 23:57:31,843 | INFO     | agent.orchestrator | ===== Étape 5/20 =====
+2026-12-30 23:57:31,844 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:57:33,879 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-30 23:57:33,879 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-30 23:57:33,880 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-30 23:57:36,801 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.87s (mode=exploration)
+2026-12-30 23:57:44,643 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.70s (mode=exploration)
+2026-12-30 23:57:46,712 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:57:46,712 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:57:47,933 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:57:47,933 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action fallout_click_north_east n'a pas été exécutée, donc l'objectif n'est pas atteint."
+2026-12-30 23:57:47,934 | INFO     | agent.orchestrator | ===== Étape 6/20 =====
+2026-12-30 23:57:47,934 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:57:49,873 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_west' arguments={}
+2026-12-30 23:57:49,874 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_west
+2026-12-30 23:57:49,874 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_gauche
+2026-12-30 23:57:53,944 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.99s (mode=exploration)
+2026-12-30 23:57:58,354 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.27s (mode=exploration)
+2026-12-30 23:58:00,469 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:58:00,469 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:58:01,542 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:58:01,542 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action fallout_click_north_west n'a pas été exécutée avec succès."
+2026-12-30 23:58:01,542 | INFO     | agent.orchestrator | ===== Étape 7/20 =====
+2026-12-30 23:58:01,545 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:58:03,293 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_west' arguments={}
+2026-12-30 23:58:03,293 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_north_west remplacé par fallout_click_south
+2026-12-30 23:58:03,294 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south
+2026-12-30 23:58:03,294 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas
+2026-12-30 23:58:07,326 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.96s (mode=exploration)
+2026-12-30 23:58:13,707 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.24s (mode=exploration)
+2026-12-30 23:58:15,755 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:58:15,755 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:58:17,067 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:58:17,067 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_click_south' n'a pas eu d'effet sur le jeu."
+2026-12-30 23:58:17,067 | INFO     | agent.orchestrator | ===== Étape 8/20 =====
+2026-12-30 23:58:17,067 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:58:18,755 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 23:58:18,756 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_east
+2026-12-30 23:58:18,756 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_droite
+2026-12-30 23:58:22,618 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.80s (mode=exploration)
+2026-12-30 23:58:28,432 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.67s (mode=exploration)
+2026-12-30 23:58:30,539 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:58:30,540 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:58:31,557 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:58:31,558 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="La position du curseur n'est pas validée pour la direction sud-est."
+2026-12-30 23:58:31,558 | INFO     | agent.orchestrator | ===== Étape 9/20 =====
+2026-12-30 23:58:31,558 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:58:32,753 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_west' arguments={}
+2026-12-30 23:58:32,753 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_west
+2026-12-30 23:58:32,753 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_gauche
+2026-12-30 23:58:36,741 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.92s (mode=exploration)
+2026-12-30 23:58:44,761 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.88s (mode=exploration)
+2026-12-30 23:58:46,875 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:58:46,876 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:58:48,489 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:58:48,489 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_click_south_west' n'a pas été exécutée. Veuillez vérifier la position du curseur."
+2026-12-30 23:58:48,489 | INFO     | agent.orchestrator | ===== Étape 10/20 =====
+2026-12-30 23:58:48,489 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:58:49,841 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 23:58:49,841 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_south_east remplacé par fallout_click_west
+2026-12-30 23:58:49,841 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_west
+2026-12-30 23:58:49,841 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_gauche
+2026-12-30 23:58:52,675 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.77s (mode=exploration)
+2026-12-30 23:58:56,524 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.71s (mode=exploration)
+2026-12-30 23:58:58,590 | INFO     | agent.orchestrator | Executor : success=False error='Action non exécutée : position du curseur non validée.' output=None
+2026-12-30 23:58:58,591 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:58:59,934 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:58:59,934 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_click_west' n'a pas été exécutée. Veuillez vérifier la position du curseur."
+2026-12-30 23:58:59,934 | INFO     | agent.orchestrator | ===== Étape 11/20 =====
+2026-12-30 23:58:59,935 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:01,058 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south' arguments={}
+2026-12-30 23:59:01,058 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_south remplacé par fallout_close_screen
+2026-12-30 23:59:01,058 | INFO     | agent.orchestrator | Executor : exécution de fallout_close_screen
+2026-12-30 23:59:01,059 | INFO     | agent.fallout.adapter | Début action Fallout : fermer
+2026-12-30 23:59:08,002 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.87s (mode=exploration)
+2026-12-30 23:59:08,002 | INFO     | agent.orchestrator | Executor : success=False error='Aucun écran secondaire à fermer : exploration' output=None
+2026-12-30 23:59:08,002 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:59:09,036 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:59:09,036 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le joueur n'a pas atteint l'objectif de découvrir de nouveaux lieux."
+2026-12-30 23:59:09,036 | INFO     | agent.orchestrator | ===== Étape 12/20 =====
+2026-12-30 23:59:09,036 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:10,222 | INFO     | agent.orchestrator | Planner : outil='fallout_open_inventory' arguments={}
+2026-12-30 23:59:10,223 | INFO     | agent.orchestrator | Executor : exécution de fallout_open_inventory
+2026-12-30 23:59:10,223 | INFO     | agent.fallout.adapter | Début action Fallout : inventaire
+2026-12-30 23:59:15,625 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 5.32s (mode=exploration)
+2026-12-30 23:59:22,794 | INFO     | agent.fallout.adapter | Capture/perception agent_apres terminée en 3.98s (mode=inventaire)
+2026-12-30 23:59:23,173 | INFO     | agent.fallout.adapter | [PERCEPTION] comparaison positions={'movement_confirmed': False, 'reason': 'position_missing', 'distance': None}
+2026-12-30 23:59:23,173 | INFO     | agent.fallout.adapter | [PERCEPTION] avant curseur={'position': None, 'cursor_type': 'unknown', 'confidence': 0.0} présence={'detected': False, 'reason': 'cursor_unavailable'}
+2026-12-30 23:59:23,173 | INFO     | agent.fallout.adapter | [PERCEPTION] après curseur={'position': None, 'cursor_type': 'unknown', 'confidence': 0.0} présence={'detected': False, 'reason': 'cursor_unavailable'}
+2026-12-30 23:59:23,174 | INFO     | agent.fallout.adapter | Action inventaire terminée en 12.95s ; écran_modifié=True
+2026-12-30 23:59:23,174 | INFO     | agent.orchestrator | Executor : success=True error='' output={'action': 'inventaire', 'action_executed': True, 'screen_changed': True, 'effect_observed': None, 'movement_candidate': {'movement_confirmed': False, 'reason': 'position_missing', 'distance': None}, 'movement_confirmed': 'unknown', 'before': {'mode': 'exploration', 'pv': None, 'ca': 7, 'messages': 'a ST nein) OO —f"\neGame Loaded.\neYou see: Beeds.', 'cursor_anchor': {'position': None, 'cursor_type': 'unknown', 'confidence': 0.0}, 'player_presence_candidate': {'detected': False, 'reason': 'cursor_unavailable'}}, 'after': {'mode': 'inventaire', 'pv': None, 'ca': 7, 'messages': 'a ST nein) OO —f"\neGame Loaded.\neYou see: Beeds.', 'cursor_anchor': {'position': None, 'cursor_type': 'unknown', 'confidence': 0.0}, 'player_presence_candidate': {'detected': False, 'reason': 'cursor_unavailable'}}, 'duration_seconds': 12.951}
+2026-12-30 23:59:23,174 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:59:25,116 | INFO     | agent.critic | Évaluation : accepted=True goal_reached=False
+2026-12-30 23:59:25,116 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="L'action 'fallout_open_inventory' a affiché la liste des objets dans l'inventaire, mais elle n'a pas atteint l'objectif de découvrir de nouveaux lieux."
+2026-12-30 23:59:25,116 | INFO     | agent.orchestrator | ===== Étape 13/20 =====
+2026-12-30 23:59:25,116 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:26,983 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 23:59:26,983 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_east
+2026-12-30 23:59:26,984 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_droite
+2026-12-30 23:59:33,713 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 6.68s (mode=inventaire)
+2026-12-30 23:59:33,714 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-30 23:59:33,714 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:59:34,982 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:59:34,983 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le déplacement interdit dans le mode inventaire ne prouve pas que l'objectif a été atteint."
+2026-12-30 23:59:34,983 | INFO     | agent.orchestrator | ===== Étape 14/20 =====
+2026-12-30 23:59:34,983 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:36,709 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_east' arguments={}
+2026-12-30 23:59:36,710 | WARNING  | agent.orchestrator | Outil déjà sans effet : fallout_click_south_east remplacé par fallout_click_east
+2026-12-30 23:59:36,710 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_east
+2026-12-30 23:59:36,710 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_droite
+2026-12-30 23:59:40,658 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.90s (mode=inventaire)
+2026-12-30 23:59:40,659 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-30 23:59:40,659 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:59:41,898 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:59:41,898 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le clic dans le sud-est devrait avoir un effet sur l'environnement et les lieux."
+2026-12-30 23:59:41,898 | INFO     | agent.orchestrator | ===== Étape 15/20 =====
+2026-12-30 23:59:41,898 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:43,447 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north' arguments={}
+2026-12-30 23:59:43,447 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north
+2026-12-30 23:59:43,447 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut
+2026-12-30 23:59:46,685 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.19s (mode=inventaire)
+2026-12-30 23:59:46,685 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-30 23:59:46,685 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:59:47,601 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:59:47,601 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Le joueur doit être en mode exploration et voir des lieux inexplorés dans le nord.'
+2026-12-30 23:59:47,601 | INFO     | agent.orchestrator | ===== Étape 16/20 =====
+2026-12-30 23:59:47,601 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:49,078 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south' arguments={}
+2026-12-30 23:59:49,078 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south
+2026-12-30 23:59:49,078 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas
+2026-12-30 23:59:52,721 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.59s (mode=inventaire)
+2026-12-30 23:59:52,721 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-30 23:59:52,721 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-30 23:59:53,497 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-30 23:59:53,497 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback='Le joueur ne peut pas explorer les environs en mode inventaire.'
+2026-12-30 23:59:53,497 | INFO     | agent.orchestrator | ===== Étape 17/20 =====
+2026-12-30 23:59:53,498 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-30 23:59:55,098 | INFO     | agent.orchestrator | Planner : outil='fallout_click_south_west' arguments={}
+2026-12-30 23:59:55,098 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_south_west
+2026-12-30 23:59:55,098 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_bas_gauche
+2026-12-30 23:59:59,123 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 3.98s (mode=inventaire)
+2026-12-30 23:59:59,123 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-30 23:59:59,123 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:00:00,193 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-31 00:00:00,193 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le planificateur ne devrait pas explorer le sud-est de l'environnement."
+2026-12-31 00:00:00,194 | INFO     | agent.orchestrator | ===== Étape 18/20 =====
+2026-12-31 00:00:00,194 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:00:01,609 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_east' arguments={}
+2026-12-31 00:00:01,609 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_east
+2026-12-31 00:00:01,609 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_droite
+2026-12-31 00:00:04,322 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 2.51s (mode=inventaire)
+2026-12-31 00:00:04,323 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-31 00:00:04,323 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:00:05,372 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-31 00:00:05,372 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le déplacement interdit dans le mode : inventaire ne prouve pas que l'objectif est atteint."
+2026-12-31 00:00:05,373 | INFO     | agent.orchestrator | ===== Étape 19/20 =====
+2026-12-31 00:00:05,373 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:00:06,580 | INFO     | agent.orchestrator | Planner : outil='fallout_click_north_west' arguments={}
+2026-12-31 00:00:06,581 | INFO     | agent.orchestrator | Executor : exécution de fallout_click_north_west
+2026-12-31 00:00:06,581 | INFO     | agent.fallout.adapter | Début action Fallout : cliquer_haut_gauche
+2026-12-31 00:00:11,170 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.54s (mode=inventaire)
+2026-12-31 00:00:11,171 | INFO     | agent.orchestrator | Executor : success=False error='Déplacement interdit dans le mode : inventaire' output=None
+2026-12-31 00:00:11,171 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:00:12,197 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-31 00:00:12,198 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Le déplacement interdit dans le mode inventaire ne répond pas à l'objectif."
+2026-12-31 00:00:12,198 | INFO     | agent.orchestrator | ===== Étape 20/20 =====
+2026-12-31 00:00:12,198 | INFO     | agent.orchestrator | Planner : préparation d'une proposition
+2026-12-31 00:00:13,182 | INFO     | agent.orchestrator | Planner : outil='fallout_close_screen' arguments={}
+2026-12-31 00:00:13,182 | INFO     | agent.orchestrator | Executor : exécution de fallout_close_screen
+2026-12-31 00:00:13,182 | INFO     | agent.fallout.adapter | Début action Fallout : fermer
+2026-12-31 00:00:18,209 | INFO     | agent.fallout.adapter | Capture/perception agent_avant terminée en 4.98s (mode=inventaire)
+2026-12-31 00:00:18,216 | INFO     | agent.orchestrator | Executor : success=False error="Fallout n'est plus au premier plan. Action interrompue." output=None
+2026-12-31 00:00:18,216 | INFO     | agent.orchestrator | Critic : évaluation du résultat
+2026-12-31 00:00:19,031 | INFO     | agent.critic | Évaluation : accepted=False goal_reached=False
+2026-12-31 00:00:19,031 | INFO     | agent.orchestrator | Critic : goal_reached=False feedback="Fallout n'est plus au premier plan. Action interrompue."
+2026-12-31 00:00:19,031 | WARNING  | agent.orchestrator | Mission arrêtée : limite de 20 étapes atteinte
+2026-12-31 00:00:19,031 | INFO     | agent | Mission terminée : limit_reached
+2026-12-31 00:00:19,031 | INFO     | agent | Rapport final : Limite d'étapes atteinte.

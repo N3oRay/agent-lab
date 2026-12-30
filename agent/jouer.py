@@ -109,6 +109,17 @@ def a_change(avant, apres) -> bool:
     return ecart.histogram()[255] / (640 * 378) > 0.004
 
 
+def recentrer(ident: str):
+    """Touche Début : recentre la vue sur le personnage. Les CIBLES, fixes à
+    l'écran, redeviennent alors des déplacements relatifs à lui."""
+    if controle.xdotool("getactivewindow") != ident:
+        raise RuntimeError("Fallout n'est plus actif.")
+    controle.xdotool("keydown", "Home")
+    time.sleep(0.1)
+    controle.xdotool("keyup", "Home")
+    time.sleep(1)
+
+
 def agir(action: str, ident: str, zone: dict) -> bool:
     """Exécute une action.
 
@@ -300,6 +311,9 @@ def main():
         ).copy()
 
         m = mode(normaliser(avant))
+        if m == "exploration":  # jamais sur un autre écran
+            recentrer(ident)
+            avant = Image.open(controle.capturer(zone, "avant")).copy()
         actions = permises(m, historique)
 
         if not actions:

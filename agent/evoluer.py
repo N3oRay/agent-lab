@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import controle, sandbox, sauvegarde
-from .jouer import CIBLES, a_change, agir, permises
+from .jouer import CIBLES, a_change, agir, permises, recentrer
 from .loop import resoudre
 from .memory import Memoire
 from .perception import mode, normaliser
@@ -80,6 +80,9 @@ def essai(dossier: Path, pas: int, titre: str, recharger: bool,
         verifier()
         zone, avant = voir()
         m = mode(normaliser(avant))
+        if m == "exploration":
+            recentrer(ident)
+            zone, avant = voir()
         actions = permises(m, [(a, e) for a, e, _ in journal])
         if not actions:
             print(f"Mode {m} non géré : fin de l'essai.")
