@@ -1,0 +1,2 @@
+sed -i '/^exec /i unset LLAMA_API_KEY LLAMA_ARG_API_KEY_FILE' scripts/serveur_coder.sh
+./scripts/serveur_coder.sh

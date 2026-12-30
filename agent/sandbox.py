@@ -1,4 +1,5 @@
 """Exécute les tests du code généré, isolé par bubblewrap."""
+import json
 import os
 import re
 import resource
@@ -42,3 +43,26 @@ def tester(dossier: Path, delai: int = 60, isoler: bool = True) -> tuple[bool, s
     sortie = (p.stdout + p.stderr)[-3000:]
     # Un code de retour 0 sans test réussi (ex. sortie forcée) ne compte pas.
     return p.returncode == 0 and bool(re.search(r"\d+ passed", sortie)), sortie
+
+
+def appeler(dossier: Path, *args, delai: int = 10):
+    """Appelle solution.choisir(*args) dans le bac à sable ; None en cas d'échec."""
+    dossier = dossier.resolve()
+    if not shutil.which("bwrap"):
+        raise RuntimeError("bubblewrap absent : sudo apt install bubblewrap")
+    cmd = ["bwrap", "--unshare-all", "--die-with-parent", "--clearenv",
+           "--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]
+    for d in ("/bin", "/lib", "/lib64"):
+        cmd += ["--ro-bind-try", d, d]
+    for d in {sys.prefix, sys.base_prefix}:
+        cmd += ["--ro-bind", d, d]
+    code = ("import sys,json; sys.path.insert(0,'.'); from solution import choisir; "
+            "print('\\n'+json.dumps(choisir(*json.load(sys.stdin))))")
+    cmd += ["--ro-bind", str(dossier), str(dossier), "--chdir", str(dossier),
+            sys.executable, "-B", "-c", code]
+    try:
+        p = subprocess.run(cmd, input=json.dumps(args), capture_output=True, text=True,
+                           timeout=delai, preexec_fn=_limites)
+        return json.loads(p.stdout.strip().splitlines()[-1]) if p.returncode == 0 else None
+    except (subprocess.TimeoutExpired, ValueError, IndexError):
+        return None
