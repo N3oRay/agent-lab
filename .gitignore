@@ -2,6 +2,7 @@ workspace/
 data/
 __pycache__/
 brouillons/
+outils/
 propositions/
 .venv/
 .pytest_cache/
