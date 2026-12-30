@@ -5,9 +5,9 @@ les solutions validées deviennent des fichiers dans `skills/`.
 
 ## Installation (Debian / Mint)
 
-    sudo apt install python3-venv bubblewrap git
+    sudo apt install python3-venv bubblewrap git xdotool x11-utils tesseract-ocr
     python3 -m venv .venv && . .venv/bin/activate
-    pip install pytest
+    pip install pytest pillow mss numpy
     pytest
 
 ## Utilisation

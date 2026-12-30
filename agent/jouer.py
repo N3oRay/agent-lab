@@ -21,7 +21,7 @@ CIBLES = {"cliquer_haut": (320, 110), "cliquer_bas": (320, 270),
 
 def permises(m: str, historique: list) -> list[str]:
     """Python limite les choix : le modèle ne peut rien faire d'autre."""
-    if m in ("inventaire", "fouille", "sauvegarde"):  # Échap annule
+    if m in ("inventaire", "fouille", "sauvegarde", "carte"):  # Échap annule
         return ["fermer"]
     if m != "exploration":
         return []
@@ -85,7 +85,8 @@ def agir(action: str, ident: str, zone: dict) -> bool:
             time.sleep(0.4)
 
         echelle = ((boite[2] - boite[0]) / 640, (boite[3] - boite[1]) / 480)
-        ok, vu = controle.viser(cible, observer, deplacer, echelle)
+        ok, vu = controle.placer(cible, observer, deplacer, echelle,
+                                 controle.clic_droit)
         if not ok:
             print(f"  curseur non placé (vu en {vu}, visé {cible})")
             return False

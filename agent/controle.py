@@ -1,6 +1,7 @@
 """Capture la fenêtre du jeu et lui envoie une touche ou un clic (X11)."""
 import argparse
 import json
+import os
 import re
 import subprocess
 import time
@@ -18,16 +19,38 @@ def ouvrir_mss():
     return (getattr(mss, "MSS", None) or mss.mss)()
 
 
+def lire_geometrie(texte: str) -> dict:
+    """Extrait de la sortie de xwininfo la position absolue et la taille."""
+    champs = {"left": "Absolute upper-left X", "top": "Absolute upper-left Y",
+              "width": "Width", "height": "Height"}
+    return {cle: int(re.search(rf"{nom}:\s*(-?\d+)", texte).group(1))
+            for cle, nom in champs.items()}
+
+
+def geometrie(ident: str) -> dict:
+    """xdotool getwindowgeometry peut décaler la position de l'épaisseur des
+    décorations de la fenêtre : on demande la position absolue à xwininfo."""
+    r = subprocess.run(["xwininfo", "-id", ident], capture_output=True, text=True,
+                       check=True, env={**os.environ, "LC_ALL": "C"})
+    return lire_geometrie(r.stdout)
+
+
+def verifier_dans_ecran(zone: dict, ecran: dict):
+    """Refuse de capturer (puis de cliquer) si la fenêtre dépasse de l'écran."""
+    if (zone["left"] < ecran["left"] or zone["top"] < ecran["top"]
+            or zone["left"] + zone["width"] > ecran["left"] + ecran["width"]
+            or zone["top"] + zone["height"] > ecran["top"] + ecran["height"]):
+        raise SystemExit(f"La fenêtre du jeu dépasse de l'écran : {zone}. "
+                         "Déplacez-la ou réduisez sa résolution.")
+
+
 def trouver_fenetre(titre: str) -> tuple[str, dict]:
     """Fenêtre visible portant exactement ce titre (la plus grande s'il y en a plusieurs)."""
     r = subprocess.run(["xdotool", "search", "--onlyvisible", "--name",
                         f"^{re.escape(titre)}$"], capture_output=True, text=True)
     fenetres = []
     for ident in r.stdout.split():
-        infos = dict(l.split("=", 1) for l in
-                     xdotool("getwindowgeometry", "--shell", ident).splitlines())
-        zone = {"left": int(infos["X"]), "top": int(infos["Y"]),
-                "width": int(infos["WIDTH"]), "height": int(infos["HEIGHT"])}
+        zone = geometrie(ident)
         fenetres.append((zone["width"] * zone["height"], ident, zone))
     if not fenetres:
         raise SystemExit(f"Aucune fenêtre visible nommée « {titre} »")
@@ -37,6 +60,7 @@ def trouver_fenetre(titre: str) -> tuple[str, dict]:
 
 def capturer(zone: dict, nom: str) -> Path:
     with ouvrir_mss() as s:
+        verifier_dans_ecran(zone, s.monitors[0])
         brut = s.grab(zone)
     DOSSIER.mkdir(parents=True, exist_ok=True)
     chemin = DOSSIER / f"{nom}.png"
@@ -92,6 +116,23 @@ def viser(cible, observer, deplacer, echelle, essais: int = 8):
     return False, position
 
 
+def placer(cible, observer, deplacer, echelle, basculer):
+    """Comme viser, mais si aucun hexagone rouge n'est visible (souris en mode
+    flèche), bascule le mode par un clic droit et réessaie une fois."""
+    ok, position = viser(cible, observer, deplacer, echelle)
+    if not ok and position is None:
+        basculer()
+        ok, position = viser(cible, observer, deplacer, echelle)
+    return ok, position
+
+
+def clic_droit():
+    xdotool("mousedown", "3")
+    time.sleep(0.1)
+    xdotool("mouseup", "3")
+    time.sleep(0.4)
+
+
 def analyser(chemin: Path):
     try:
         print(json.dumps(percevoir(str(chemin)), ensure_ascii=False))
@@ -123,7 +164,7 @@ def main():
         return
     if a.action == "fermer":
         # En exploration, Échap ouvrirait le menu : on vérifie avant d'appuyer.
-        if mode(normaliser(Image.open(chemin))) not in ("inventaire", "fouille", "sauvegarde"):
+        if mode(normaliser(Image.open(chemin))) not in ("inventaire", "fouille", "sauvegarde", "carte"):
             print("Rien à fermer")
             return
         a.action, a.valeurs = "touche", ["Escape"]
@@ -152,7 +193,7 @@ def main():
                 time.sleep(0.4)
 
             echelle = ((boite[2] - boite[0]) / 640, (boite[3] - boite[1]) / 480)
-            ok, _ = viser((x, y), observer, deplacer, echelle)
+            ok, _ = placer((x, y), observer, deplacer, echelle, clic_droit)
             if not ok:
                 print("Curseur non placé : aucun clic (voir data/captures/curseur.png)")
                 return

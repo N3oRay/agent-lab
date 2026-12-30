@@ -16,7 +16,7 @@ CA = (471, 455, 508, 472)
 MESSAGES = (24, 392, 200, 476)
 COMBAT = (580, 413, 638, 478)
 BOUTON_DONE = (369, 328, 384, 343)  # écran de fouille
-DONE_INVENTAIRE = (518, 320, 533, 335)
+DONE_INVENTAIRE = (518, 330, 533, 345)
 
 
 def _pixels(image: Image.Image) -> list[tuple]:
@@ -26,35 +26,27 @@ def _pixels(image: Image.Image) -> list[tuple]:
 
 
 def cadre(image: Image.Image) -> tuple[int, int, int, int]:
-    """Rectangle du jeu dans la capture, sans les bandes noires."""
-    """Retire les bandes noires et ramène à 640x480 (annule l'étirement)."""
+    """Rectangle du jeu dans la capture de sa fenêtre, sans les bandes noires."""
     rgb = image.convert("RGB")
     r, g, b = rgb.split()
     lum = Image.eval(r, lambda v: 255 if v >= 8 else 0)
     for canal in (g, b):
         lum.paste(255, mask=Image.eval(canal, lambda v: 255 if v >= 8 else 0))
-    # On garde le plus grand bloc continu : le fond d'écran ou la barre des
-    # tâches, séparés du jeu par du noir, sont ainsi ignorés.
+    # Du premier au dernier pixel éclairé : une grotte sombre au milieu de
+    # l'image ne doit pas rétrécir le cadre.
     l, h = lum.size
-    gauche, droite = _plus_long(lum.resize((l, 1), Image.BOX).tobytes(), 100)
+    gauche, droite = _etendue(lum.resize((l, 1), Image.BOX).tobytes(), 20)
     bande = lum.crop((gauche, 0, droite, h))
-    haut, bas = _plus_long(bande.resize((1, h), Image.BOX).tobytes(), 40)
+    haut, bas = _etendue(bande.resize((1, h), Image.BOX).tobytes(), 20)
     return gauche, haut, droite, bas
 
 
-def _plus_long(moyennes: bytes, seuil: int) -> tuple[int, int]:
-    """Début et fin de la plus longue suite de valeurs au-dessus du seuil."""
-    meilleur, debut = (0, 0), None
-    for i, v in enumerate(moyennes + b"\0"):
-        if v > seuil and debut is None:
-            debut = i
-        elif v <= seuil and debut is not None:
-            if i - debut > meilleur[1] - meilleur[0]:
-                meilleur = (debut, i)
-            debut = None
-    if meilleur == (0, 0):
+def _etendue(moyennes: bytes, seuil: int) -> tuple[int, int]:
+    """Premier et dernier (exclu) indice au-dessus du seuil."""
+    clairs = [i for i, v in enumerate(moyennes) if v > seuil]
+    if not clairs:
         raise ValueError("capture entièrement noire")
-    return meilleur
+    return clairs[0], clairs[-1] + 1
 
 
 def normaliser(image: Image.Image) -> Image.Image:
@@ -130,6 +122,9 @@ def mode(image) -> str:
     # Écran Save/Load Game : boutons DONE et CANCEL (restent visibles sous les dialogues).
     if all(_part(image, (x - 7, 351, x + 8, 366), rouge) > 0.05 for x in (399, 503)):
         return "sauvegarde"
+    # Carte (Tab) : boutons SCANNER et CANCEL en bas.
+    if all(_part(image, (x - 7, 455, x + 8, 470), rouge) > 0.05 for x in (193, 360)):
+        return "carte"
     if _part(image, DONE_INVENTAIRE, rouge) > 0.07:
         return "inventaire"
     if _part(image, BOUTON_DONE, rouge) > 0.07:
