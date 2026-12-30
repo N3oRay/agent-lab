@@ -16,6 +16,10 @@ from .perception import cadre, mode, normaliser, percevoir
 DOSSIER = Path(__file__).resolve().parent.parent / "data" / "captures"
 
 TOLERANCE_CURSEUR = 16
+# Mesuré dans les journaux : le curseur du jeu avance d'une unité 640x480 par
+# pixel envoyé, quelle que soit la taille d'affichage.
+GAIN_SOURIS = (1, 1)
+PAS_MAXIMUM = 120  # limite un dépassement si l'image lue est en retard
 
 
 def ouvrir_mss():
@@ -248,9 +252,10 @@ def viser(cible, observer, deplacer, echelle, essais: int = 12,
         if abs(dx) <= tolerance and abs(dy) <= tolerance:
             return True, position
 
+        borne = lambda v: max(-PAS_MAXIMUM, min(PAS_MAXIMUM, v))
         deplacer(
-            round(dx * echelle[0]),
-            round(dy * echelle[1]),
+            borne(round(dx * echelle[0])),
+            borne(round(dy * echelle[1])),
         )
 
     # Dernière observation après le dernier déplacement.
@@ -270,6 +275,13 @@ def viser(cible, observer, deplacer, echelle, essais: int = 12,
 def placer(cible, observer, deplacer, echelle, basculer):
     """Positionne le curseur et réessaie après bascule si nécessaire."""
     ok, position = viser(cible, observer, deplacer, echelle)
+
+    if not ok and position is None:
+        # Curseur perdu (souvent collé à un bord) : on le pousse dans le coin
+        # haut gauche, puis on revient au centre, sans connaître sa position.
+        deplacer(-2000, -2000)
+        deplacer(round(320 * echelle[0]), round(190 * echelle[1]))
+        ok, position = viser(cible, observer, deplacer, echelle)
 
     if not ok and position is None:
         basculer()
@@ -377,10 +389,7 @@ def main():
                 )
                 time.sleep(0.4)
 
-            echelle = (
-                (boite[2] - boite[0]) / 640,
-                (boite[3] - boite[1]) / 480,
-            )
+            echelle = GAIN_SOURIS
 
             ok, _ = placer(
                 (x, y), observer, deplacer, echelle, clic_droit

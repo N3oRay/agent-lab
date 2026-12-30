@@ -17,3 +17,16 @@ def test_ecarte_les_actions_sans_effet():
 
     assert appels == ["a", "b"]
     assert etat.status == "blocked"
+
+
+def test_une_exploration_ne_s_arrete_pas_sur_l_avis_du_modele():
+    registre = ToolRegistry()
+    registre.register("a", lambda: {"screen_changed": True})
+    agent = Orchestrator(AgentConfig(max_steps=3, continu=True), registre)
+    agent.planner.plan = lambda state, outils: ActionProposal(tool="a")
+    agent.critic.evaluate = lambda *_: Evaluation(True, True, "objectif atteint")
+
+    etat = agent.run("explorer")
+
+    assert etat.status == "limit_reached"
+    assert etat.step == 3

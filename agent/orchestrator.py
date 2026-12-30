@@ -22,6 +22,7 @@ class Orchestrator:
     def run(self, objective):
         state = MissionState(objective=objective)
         sans_effet = set()  # outils écartés jusqu'à la prochaine action utile
+        pannes_curseur = 0
 
         logger.info("Nouvelle mission : %s", objective)
         logger.info("Nombre maximal d'étapes : %s", self.config.max_steps)
@@ -74,7 +75,21 @@ class Orchestrator:
                     isinstance(result.output, dict)
                     and result.output.get("screen_changed") is False
                 )
-                if inutile:
+                # Un curseur introuvable est une panne, pas une direction bouchée.
+                if "curseur" in (result.error or ""):
+                    pannes_curseur += 1
+                    if pannes_curseur >= 3:
+                        state.status = "blocked"
+                        state.final_report = (
+                            "Curseur introuvable trois fois : voir "
+                            "data/captures/curseur.png."
+                        )
+                        logger.warning(state.final_report)
+                        return state
+                else:
+                    pannes_curseur = 0
+
+                if inutile and not pannes_curseur:
                     sans_effet.add(proposal.tool)
                 elif (isinstance(result.output, dict)
                         and result.output.get("screen_changed")):
@@ -113,7 +128,7 @@ class Orchestrator:
                     evaluation.feedback,
                 )
 
-                if evaluation.goal_reached:
+                if evaluation.goal_reached and not self.config.continu:
                     state.status = "completed"
                     state.final_report = evaluation.report
                     logger.info("Mission terminée : %s", evaluation.report)

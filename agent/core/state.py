@@ -31,4 +31,6 @@ class AgentConfig:
     url: str = "http://127.0.0.1:8090"
     max_steps: int = 10
     max_tokens: int = 1024
+    # Mission sans fin vérifiable (explorer) : seul max_steps l'arrête.
+    continu: bool = False
 

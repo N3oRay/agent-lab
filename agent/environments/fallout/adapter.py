@@ -99,6 +99,15 @@ class FalloutAdapter:
         avant_path, avant = self._capture(zone, "agent_avant")
         mode = avant["mode"]
 
+        # Un écran resté ouvert (inventaire, carte…) est d'abord refermé.
+        if action in CIBLES and mode in (
+            "inventaire", "fouille", "sauvegarde", "carte"
+        ):
+            agir("fermer", ident, zone)
+            time.sleep(1)
+            avant_path, avant = self._capture(zone, "agent_avant")
+            mode = avant["mode"]
+
         if action in CIBLES and mode == "exploration":
             recentrer(ident)
             avant_path, avant = self._capture(zone, "agent_avant")

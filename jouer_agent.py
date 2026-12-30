@@ -31,6 +31,7 @@ def main():
     config = AgentConfig(
         url="http://127.0.0.1:8090",
         max_steps=20,
+        continu=True,
     )
 
     # Création du registre des outils

@@ -36,3 +36,17 @@ def test_bascule_la_souris_en_mode_deplacement():
     ok, _ = placer((320, 200), lambda: (320, 200) if mode_hexagone else None,
                    lambda dx, dy: None, (1, 1), lambda: mode_hexagone.append(1))
     assert ok and len(mode_hexagone) == 1
+
+
+def test_retrouve_un_curseur_colle_au_bord():
+    position = [None]
+
+    def deplacer(dx, dy):
+        if dx < -1000:
+            position[0] = (0, 0)
+        elif position[0] is not None:
+            position[0] = (position[0][0] + dx, position[0][1] + dy)
+
+    ok, _ = placer((320, 110), lambda: position[0] if position[0] != (0, 0) else None,
+                   deplacer, (1, 1), lambda: None)
+    assert ok

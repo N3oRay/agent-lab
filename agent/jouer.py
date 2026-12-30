@@ -189,10 +189,7 @@ def agir(action: str, ident: str, zone: dict) -> bool:
             flush=True,
         )
 
-    echelle = (
-        (boite[2] - boite[0]) / 640,
-        (boite[3] - boite[1]) / 480,
-    )
+    echelle = controle.GAIN_SOURIS
 
     ok, vu = controle.placer(
         cible,
