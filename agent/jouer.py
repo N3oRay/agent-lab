@@ -1,3 +1,4 @@
+
 """Boucle d'action : observer, choisir, agir, constater l'effet, noter."""
 import argparse
 import json
@@ -12,42 +13,81 @@ from . import controle, llm
 from .perception import cadre, mode, normaliser
 
 RACINE = Path(__file__).resolve().parent.parent
+
 # Points cliqués dans le décor (repère 640x480).
-CIBLES = {"cliquer_haut": (320, 110), "cliquer_bas": (320, 270),
-          "cliquer_gauche": (190, 190), "cliquer_droite": (450, 190),
-          "cliquer_haut_gauche": (210, 120), "cliquer_haut_droite": (430, 120),
-          "cliquer_bas_gauche": (210, 260), "cliquer_bas_droite": (430, 260)}
+CIBLES = {
+    "cliquer_haut": (320, 110),
+    "cliquer_bas": (320, 270),
+    "cliquer_gauche": (190, 190),
+    "cliquer_droite": (450, 190),
+    "cliquer_haut_gauche": (210, 120),
+    "cliquer_haut_droite": (430, 120),
+    "cliquer_bas_gauche": (210, 260),
+    "cliquer_bas_droite": (430, 260),
+}
+
+TOLERANCE_CURSEUR = 16
 
 
 def permises(m: str, historique: list) -> list[str]:
     """Python limite les choix : le modèle ne peut rien faire d'autre."""
-    if m in ("inventaire", "fouille", "sauvegarde", "carte"):  # Échap annule
+    if m in ("inventaire", "fouille", "sauvegarde", "carte"):
         return ["fermer"]
+
     if m != "exploration":
         return []
+
     actions = [*CIBLES, "inventaire"]
+
     # Une action restée sans effet deux fois parmi les six dernières est écartée.
-    utiles = [a for a in actions
-              if sum(h == (a, False) for h in historique[-6:]) < 2]
+    utiles = [
+        a for a in actions
+        if sum(h == (a, False) for h in historique[-6:]) < 2
+    ]
+
     return utiles or actions
 
 
 def choisir(url, m, historique, actions, demander=llm.demander) -> str:
     essais = [a for a, _ in historique]
-    defaut = min(actions, key=essais.count)  # la moins essayée
+    defaut = min(actions, key=essais.count)
+
     if len(actions) == 1:
         return defaut
-    passe = "\n".join(f"- {a} : {'effet' if ok else 'aucun effet'}"
-                      for a, ok in historique[-6:]) or "aucune"
+
+    passe = "\n".join(
+        f"- {a} : {'effet' if ok else 'aucun effet'}"
+        for a, ok in historique[-6:]
+    ) or "aucune"
+
     try:
-        reponse = demander(url, [
-            {"role": "system", "content": "Tu explores le jeu Fallout. Choisis une action."},
-            {"role": "user", "content": f"Mode : {m}\nActions passées :\n{passe}\n"
-                                        f"Actions possibles : {', '.join(actions)}"}],
-            max_tokens=60, schema={"type": "object", "required": ["action"],
-                                   "properties": {"action": {"enum": actions}}})
+        reponse = demander(
+            url,
+            [
+                {
+                    "role": "system",
+                    "content": "Tu explores le jeu Fallout. Choisis une action.",
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        f"Mode : {m}\n"
+                        f"Actions passées :\n{passe}\n"
+                        f"Actions possibles : {', '.join(actions)}"
+                    ),
+                },
+            ],
+            max_tokens=60,
+            schema={
+                "type": "object",
+                "required": ["action"],
+                "properties": {"action": {"enum": actions}},
+            },
+        )
+
         action = json.loads(reponse)["action"]
         return action if action in actions else defaut
+
     except (OSError, ValueError, KeyError, TypeError) as e:
         print("Modèle indisponible, choix par défaut :", e)
         return defaut
@@ -55,109 +95,171 @@ def choisir(url, m, historique, actions, demander=llm.demander) -> str:
 
 def a_change(avant, apres) -> bool:
     """Vrai si plus de 0,4 % de la zone de jeu a changé."""
-    a, b = (normaliser(i).crop((0, 0, 640, 378)) for i in (avant, apres))
-    ecart = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 30 else 0)
+    a, b = (
+        normaliser(i).crop((0, 0, 640, 378))
+        for i in (avant, apres)
+    )
+
+    ecart = (
+        ImageChops.difference(a, b)
+        .convert("L")
+        .point(lambda v: 255 if v > 30 else 0)
+    )
+
     return ecart.histogram()[255] / (640 * 378) > 0.004
 
 
-
 def agir(action: str, ident: str, zone: dict) -> bool:
-    """Exécute l'action ; faux si le curseur n'a pas pu être placé."""
+    """Exécute une action.
+
+    Pour les déplacements, le clic est autorisé uniquement si :
+    - le curseur a été positionné ;
+    - sa position est encore dans la tolérance ;
+    - son état est reconnu comme accessible ;
+    - la fenêtre Fallout est toujours active.
+    """
 
     def appuyer(touche):
         if controle.xdotool("getactivewindow") != ident:
             raise RuntimeError("Fallout n'est plus actif.")
+
         controle.xdotool("keydown", touche)
         time.sleep(0.1)
         controle.xdotool("keyup", touche)
 
     if action == "inventaire":
         appuyer("i")
-    elif action == "fermer":
-        appuyer("Escape")
-    else:
-        cible = CIBLES[action]
+        return True
 
-        boite = cadre(Image.open(controle.capturer(zone, "curseur")))
+    if action == "fermer":
+        appuyer("Escape")
+        return True
+
+    if action not in CIBLES:
+        raise ValueError(f"Action inconnue : {action}")
+
+    cible = CIBLES[action]
+
+    boite = cadre(
+        Image.open(controle.capturer(zone, "curseur"))
+    )
+
+    controle.xdotool(
+        "mousemove",
+        *map(str, controle.vers_ecran(*cible, boite, zone)),
+    )
+    time.sleep(0.4)
+
+    def observer():
+        position = controle.curseur(
+            Image.open(controle.capturer(zone, "curseur"))
+        )
+
+        print(
+            f"[CURSEUR] position={position} cible={cible}",
+            flush=True,
+        )
+
+        return position
+
+    def deplacer(dx, dy):
+        avant = observer()
+
         controle.xdotool(
-            "mousemove",
-            *map(str, controle.vers_ecran(*cible, boite, zone))
+            "mousemove_relative", "--", str(dx), str(dy)
         )
         time.sleep(0.4)
 
-        def observer():
-            position = controle.curseur(
-                Image.open(controle.capturer(zone, "curseur"))
-            )
-            print(
-                f"[CURSEUR] position={position} cible={cible}",
-                flush=True,
-            )
-            return position
+        apres = observer()
 
-        def deplacer(dx, dy):
-            avant = observer()
-
-            controle.xdotool(
-                "mousemove_relative", "--", str(dx), str(dy)
-            )
-            time.sleep(0.4)
-
-            apres = observer()
-
-            print(
-                f"[CALIBRATION] souris=({dx},{dy}) "
-                f"curseur_avant={avant} curseur_apres={apres}",
-                flush=True,
-            )
-
-        echelle = (
-            (boite[2] - boite[0]) / 640,
-            (boite[3] - boite[1]) / 480,
-        )
-
-        ok, vu = controle.placer(
-            cible, observer, deplacer, echelle, controle.clic_droit
-        )
         print(
-            f"[POSITIONNEMENT] ok={ok} position={vu} cible={cible}",
+            f"[CALIBRATION] souris=({dx},{dy}) "
+            f"curseur_avant={avant} curseur_apres={apres}",
             flush=True,
         )
 
-        if not ok:
-            print(f"  clic annulé : curseur={vu}, cible={cible}", flush=True)
-            return False
+    echelle = (
+        (boite[2] - boite[0]) / 640,
+        (boite[3] - boite[1]) / 480,
+    )
 
-        # Nouvelle vérification immédiatement avant le clic.
-        vu = observer()
-        if vu is None:
-            print("  clic annulé : curseur non détecté", flush=True)
-            return False
+    ok, vu = controle.placer(
+        cible,
+        observer,
+        deplacer,
+        echelle,
+        controle.clic_droit,
+    )
 
-        dx = abs(cible[0] - vu[0])
-        dy = abs(cible[1] - vu[1])
+    print(
+        f"[POSITIONNEMENT] ok={ok} position={vu} cible={cible}",
+        flush=True,
+    )
 
-        if dx > 10 or dy > 10:
-            print(
-                f"  clic annulé : curseur trop éloigné "
-                f"(position={vu}, cible={cible})",
-                flush=True,
-            )
-            return False
-
-        if controle.xdotool("getactivewindow") != ident:
-            raise RuntimeError("Fallout n'est plus actif.")
-
+    if not ok:
         print(
-            f"  clic envoyé : position={vu}, cible={cible}",
+            f"[REFUS] curseur non positionné : "
+            f"position={vu}, cible={cible}",
             flush=True,
         )
-        controle.xdotool("mousedown", "1")
-        time.sleep(0.1)
-        controle.xdotool("mouseup", "1")
+        return False
+
+    # Capture unique pour vérifier à la fois la position et le type
+    # du curseur sur la même image.
+    image_curseur = Image.open(
+        controle.capturer(zone, "curseur")
+    ).copy()
+
+    vu = controle.curseur(image_curseur)
+    etat = controle.type_curseur(image_curseur)
+
+    print(
+        f"[VALIDATION] position={vu} cible={cible} état={etat}",
+        flush=True,
+    )
+
+    if vu is None:
+        print(
+            "[REFUS] clic annulé : curseur non détecté.",
+            flush=True,
+        )
+        return False
+
+    dx = abs(cible[0] - vu[0])
+    dy = abs(cible[1] - vu[1])
+
+    if (
+        dx > controle.TOLERANCE_CURSEUR
+        or dy > controle.TOLERANCE_CURSEUR
+    ):
+        print(
+            f"[REFUS] clic annulé : curseur trop éloigné "
+            f"(position={vu}, cible={cible}).",
+            flush=True,
+        )
+        return False
+
+    if etat != "accessible":
+        print(
+            f"[REFUS] clic annulé : destination "
+            f"non validée (état={etat}).",
+            flush=True,
+        )
+        return False
+
+    if controle.xdotool("getactivewindow") != ident:
+        raise RuntimeError("Fallout n'est plus actif.")
+
+    print(
+        f"[CLIC] destination validée : position={vu}, cible={cible}",
+        flush=True,
+    )
+
+    controle.xdotool("mousedown", "1")
+    time.sleep(0.1)
+    controle.xdotool("mouseup", "1")
 
     return True
-
 
 
 def main():
@@ -165,40 +267,86 @@ def main():
     p.add_argument("--pas", type=int, default=10)
     p.add_argument("--titre", default="FALLOUT")
     a = p.parse_args()
-    cfg = tomllib.loads((RACINE / "config.toml").read_text(encoding="utf-8"))
+
+    cfg = tomllib.loads(
+        (RACINE / "config.toml").read_text(encoding="utf-8")
+    )
+
     (RACINE / "data").mkdir(exist_ok=True)
+
     db = sqlite3.connect(RACINE / "data" / "agent.db")
-    db.execute("CREATE TABLE IF NOT EXISTS actions(id INTEGER PRIMARY KEY, "
-               "date TEXT DEFAULT CURRENT_TIMESTAMP, mode TEXT, action TEXT, effet INTEGER)")
+
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS actions("
+        "id INTEGER PRIMARY KEY, "
+        "date TEXT DEFAULT CURRENT_TIMESTAMP, "
+        "mode TEXT, action TEXT, effet INTEGER)"
+    )
 
     ident, _ = controle.trouver_fenetre(a.titre)
     controle.activer(ident)
+
     historique = []
+
     for pas in range(1, a.pas + 1):
         if controle.xdotool("getactivewindow") != ident:
             print("Le jeu n'est plus au premier plan : arrêt.")
             break
+
         _, zone = controle.trouver_fenetre(a.titre)
-        avant = Image.open(controle.capturer(zone, "avant")).copy()
+
+        avant = Image.open(
+            controle.capturer(zone, "avant")
+        ).copy()
+
         m = mode(normaliser(avant))
         actions = permises(m, historique)
+
         if not actions:
             print(f"Mode {m} non géré : arrêt.")
             break
-        action = choisir(cfg["url"], m, historique, actions)
-        print(f"[{pas}/{a.pas}] {m} → {action}", flush=True)
+
+        action = choisir(
+            cfg["url"],
+            m,
+            historique,
+            actions,
+        )
+
+        print(
+            f"[{pas}/{a.pas}] {m} → {action}",
+            flush=True,
+        )
+
         if controle.xdotool("getactivewindow") != ident:
             print("Le jeu n'est plus au premier plan : arrêt.")
             break
+
         fait = agir(action, ident, zone)
+
         time.sleep(3)
-        apres = Image.open(controle.capturer(zone, "apres")).copy()
+
+        apres = Image.open(
+            controle.capturer(zone, "apres")
+        ).copy()
+
         effet = fait and a_change(avant, apres)
-        print("  effet observé" if effet else "  aucun effet")
+
+        print(
+            "  effet visuel observé"
+            if effet
+            else "  aucun effet visuel confirmé",
+            flush=True,
+        )
+
         historique.append((action, effet))
+
         with db:
-            db.execute("INSERT INTO actions(mode,action,effet) VALUES(?,?,?)",
-                       (m, action, int(effet)))
+            db.execute(
+                "INSERT INTO actions(mode,action,effet) "
+                "VALUES(?,?,?)",
+                (m, action, int(effet)),
+            )
 
 
 if __name__ == "__main__":
