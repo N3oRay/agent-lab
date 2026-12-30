@@ -15,6 +15,7 @@ from agent.perception import (
     percevoir,
     detecter_ancrage_joueur,
     detecter_presence_joueur,
+    comparer_positions_joueur,
 )
 
 
@@ -142,23 +143,25 @@ class FalloutAdapter:
             ancrage_apres = detecter_ancrage_joueur(image_apres)
 
             presence_avant = (
-                detecter_presence_joueur(
-                    image_avant,
-                    ancrage_avant["position"],
-                )
-                if ancrage_avant["cursor_type"] == "accessible"
-                and ancrage_avant["position"] is not None
+                detecter_presence_joueur(image_avant, ancrage_avant["position"])
+                if ancrage_avant["position"] is not None
                 else {"detected": False, "reason": "cursor_unavailable"}
             )
 
             presence_apres = (
-                detecter_presence_joueur(
-                    image_apres,
-                    ancrage_apres["position"],
-                )
-                if ancrage_apres["cursor_type"] == "accessible"
-                and ancrage_apres["position"] is not None
+                detecter_presence_joueur(image_apres, ancrage_apres["position"])
+                if ancrage_apres["position"] is not None
                 else {"detected": False, "reason": "cursor_unavailable"}
+            )
+
+            comparaison = comparer_positions_joueur(
+                ancrage_avant["position"],
+                ancrage_apres["position"],
+            )
+
+            logger.info(
+                "[PERCEPTION] comparaison positions=%s",
+                comparaison,
             )
 
         avant["cursor_anchor"] = ancrage_avant
@@ -191,7 +194,8 @@ class FalloutAdapter:
             "action_executed": True,
             "screen_changed": bool(ecran_modifie),
             # Compatibilité : ce champ décrit un changement visuel, pas un déplacement.
-            "effect_observed": False,
+            "effect_observed": None,
+            "movement_candidate": comparaison,
             # Aucun détecteur de position du joueur n'est encore disponible.
             "movement_confirmed": "unknown",
             "before": avant,

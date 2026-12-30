@@ -81,6 +81,7 @@ class Orchestrator:
                     or (
                         isinstance(result.output, dict)
                         and result.output.get("effect_observed") is False
+                        and result.output.get("movement_candidate", {}).get("movement_confirmed") is False
                     )
                 )
 
