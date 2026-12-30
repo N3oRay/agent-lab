@@ -15,6 +15,16 @@ les solutions validées deviennent des fichiers dans `skills/`.
     ./scripts/serveur_coder.sh            # terminal 1
     python -m agent run exemple_romain    # terminal 2
     python -m agent historique
+    python -m agent auto carte "Cartographier des cases hexagonales : voisins, distance, plus court chemin avec obstacles"
+    python -m agent.perception apprendre data/captures/avant.png 029 007
+    python -m agent.controle clic 320 200      # déplace, vérifie, puis clique
+    python -m agent.controle touche i
+    python -m agent.controle touche Escape
+    python -m agent.controle curseur 320 200
+    python -m agent.controle voir
+    python -m agent.jouer --pas 8
+    python -m agent.evoluer --generations 3 --pas 8
+
 
 Python 3.11 ou plus récent est requis.
 
