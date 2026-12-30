@@ -1,6 +1,6 @@
 
 import json
-from agent.agents.base import BaseAgent
+from agent.base import BaseAgent
 from agent.core.protocol import Evaluation
 
 

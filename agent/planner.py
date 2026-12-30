@@ -1,6 +1,6 @@
 
 import json
-from agent.agents.base import BaseAgent, AgentError
+from agent.base import BaseAgent, AgentError
 from agent.core.protocol import ActionProposal
 
 

@@ -1,9 +1,9 @@
 
 from agent.core.state import MissionState
-from agent.agents.base import AgentError
-from agent.agents.planner import PlannerAgent
-from agent.agents.executor import ExecutorAgent
-from agent.agents.critic import CriticAgent
+from agent.base import AgentError
+from agent.planner import PlannerAgent
+from agent.executor import ExecutorAgent
+from agent.critic import CriticAgent
 
 
 class Orchestrator:
@@ -17,6 +17,7 @@ class Orchestrator:
     def run(self, objective):
         state = MissionState(objective=objective)
         previous_action = None
+        previous_action_had_no_effect = False
 
         for _ in range(self.config.max_steps):
             try:
@@ -35,13 +36,21 @@ class Orchestrator:
                     repr(sorted(proposal.arguments.items())),
                 )
 
-                if signature == previous_action:
+                if signature == previous_action and previous_action_had_no_effect:
                     state.status = "blocked"
-                    state.final_report = "Action répétée."
+                    state.final_report = "Action répétée sans effet : arrêt."
                     return state
 
                 previous_action = signature
                 result = self.executor.execute(proposal)
+
+                previous_action_had_no_effect = (
+                    not result.success
+                    or (
+                        isinstance(result.output, dict)
+                        and result.output.get("effect_observed") is False
+                    )
+                )
 
                 state.record_action({
                     "tool": proposal.tool,
