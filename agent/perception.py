@@ -212,6 +212,34 @@ def detecter_presence_joueur(
         "reason": "silhouette_candidate" if detecte else "no_candidate",
     }
 
+def comparer_positions_joueur(
+    position_avant: tuple[int, int] | None,
+    position_apres: tuple[int, int] | None,
+    seuil: float = 12.0,
+) -> dict:
+    """
+    Compare deux positions estimées du personnage.
+    Ne confirme un déplacement que si les deux positions existent
+    et que leur distance dépasse le seuil.
+    """
+    if position_avant is None or position_apres is None:
+        return {
+            "movement_confirmed": False,
+            "reason": "position_missing",
+            "distance": None,
+        }
+
+    dx = position_apres[0] - position_avant[0]
+    dy = position_apres[1] - position_avant[1]
+    distance = (dx ** 2 + dy ** 2) ** 0.5
+
+    return {
+        "movement_confirmed": distance > seuil,
+        "reason": "position_changed" if distance > seuil else "position_stable",
+        "distance": round(distance, 2),
+        "delta": (dx, dy),
+    }
+
 def detecter_ancrage_joueur(image: Image.Image) -> dict:
     """
     Détecte le curseur rouge accessible servant de repère
