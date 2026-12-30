@@ -102,17 +102,28 @@ def curseur(image) -> tuple[int, int] | None:
     return (boite[0] + boite[2]) // 2, (boite[1] + boite[3]) // 2
 
 
-def viser(cible, observer, deplacer, echelle, essais: int = 8):
-    """Déplace la souris par petits pas jusqu'à ce que le curseur du jeu soit sur la cible."""
+def viser(cible, observer, deplacer, echelle, essais: int = 12):
+    """Déplace la souris jusqu'à alignement précis du curseur."""
+
     position = None
+
     for _ in range(essais):
         position = observer()
+
         if position is None:
             return False, None
-        dx, dy = cible[0] - position[0], cible[1] - position[1]
-        if abs(dx) <= 18 and abs(dy) <= 12:  # le curseur s'aligne sur les hexagones
+
+        dx = cible[0] - position[0]
+        dy = cible[1] - position[1]
+
+        if abs(dx) <= 6 and abs(dy) <= 6:
             return True, position
-        deplacer(round(dx * echelle[0]), round(dy * echelle[1]))
+
+        deplacer(
+            round(dx * echelle[0]),
+            round(dy * echelle[1]),
+        )
+
     return False, position
 
 

@@ -60,9 +60,13 @@ def a_change(avant, apres) -> bool:
     return ecart.histogram()[255] / (640 * 378) > 0.004
 
 
+
 def agir(action: str, ident: str, zone: dict) -> bool:
     """Exécute l'action ; faux si le curseur n'a pas pu être placé."""
+
     def appuyer(touche):
+        if controle.xdotool("getactivewindow") != ident:
+            raise RuntimeError("Fallout n'est plus actif.")
         controle.xdotool("keydown", touche)
         time.sleep(0.1)
         controle.xdotool("keyup", touche)
@@ -73,27 +77,87 @@ def agir(action: str, ident: str, zone: dict) -> bool:
         appuyer("Escape")
     else:
         cible = CIBLES[action]
+
         boite = cadre(Image.open(controle.capturer(zone, "curseur")))
-        controle.xdotool("mousemove", *map(str, controle.vers_ecran(*cible, boite, zone)))
+        controle.xdotool(
+            "mousemove",
+            *map(str, controle.vers_ecran(*cible, boite, zone))
+        )
         time.sleep(0.4)
 
         def observer():
-            return controle.curseur(Image.open(controle.capturer(zone, "curseur")))
+            position = controle.curseur(
+                Image.open(controle.capturer(zone, "curseur"))
+            )
+            print(
+                f"[CURSEUR] position={position} cible={cible}",
+                flush=True,
+            )
+            return position
 
         def deplacer(dx, dy):
-            controle.xdotool("mousemove_relative", "--", str(dx), str(dy))
+            avant = observer()
+
+            controle.xdotool(
+                "mousemove_relative", "--", str(dx), str(dy)
+            )
             time.sleep(0.4)
 
-        echelle = ((boite[2] - boite[0]) / 640, (boite[3] - boite[1]) / 480)
-        ok, vu = controle.placer(cible, observer, deplacer, echelle,
-                                 controle.clic_droit)
+            apres = observer()
+
+            print(
+                f"[CALIBRATION] souris=({dx},{dy}) "
+                f"curseur_avant={avant} curseur_apres={apres}",
+                flush=True,
+            )
+
+        echelle = (
+            (boite[2] - boite[0]) / 640,
+            (boite[3] - boite[1]) / 480,
+        )
+
+        ok, vu = controle.placer(
+            cible, observer, deplacer, echelle, controle.clic_droit
+        )
+        print(
+            f"[POSITIONNEMENT] ok={ok} position={vu} cible={cible}",
+            flush=True,
+        )
+
         if not ok:
-            print(f"  curseur non placé (vu en {vu}, visé {cible})")
+            print(f"  clic annulé : curseur={vu}, cible={cible}", flush=True)
             return False
+
+        # Nouvelle vérification immédiatement avant le clic.
+        vu = observer()
+        if vu is None:
+            print("  clic annulé : curseur non détecté", flush=True)
+            return False
+
+        dx = abs(cible[0] - vu[0])
+        dy = abs(cible[1] - vu[1])
+
+        if dx > 8 or dy > 8:
+            print(
+                f"  clic annulé : curseur trop éloigné "
+                f"(position={vu}, cible={cible})",
+                flush=True,
+            )
+            return False
+
+        if controle.xdotool("getactivewindow") != ident:
+            raise RuntimeError("Fallout n'est plus actif.")
+
+        print(
+            f"  clic envoyé : position={vu}, cible={cible}",
+            flush=True,
+        )
         controle.xdotool("mousedown", "1")
         time.sleep(0.1)
         controle.xdotool("mouseup", "1")
+
     return True
+
 
 
 def main():
