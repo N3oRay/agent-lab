@@ -1,2 +1,0 @@
-- You see: Doorway.
-- You see: Wall.
