@@ -94,7 +94,9 @@ Tu arbitres la prochaine action à partir des seules informations du contexte.
 Tu dois choisir exactement une action parmi les actions_disponibles.
 
 RÈGLES DE DÉCISION :
-- observe : choisir si les informations sont insuffisantes ou doivent être vérifiées.
+- observe : examen complet des alentours. À choisir si observation_proche
+  signale un personnage ou un objet qui mérite d'en savoir plus ; sinon,
+  poursuivre la routine (explore, move ou talk).
 - move : rejoindre une destination concrète liée à un objectif identifié.
 - talk : engager ou poursuivre une conversation avec une cible identifiée.
 - attack : attaquer uniquement si les éléments observés justifient le combat.

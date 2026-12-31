@@ -33,12 +33,12 @@ def _contexte(titre: str, ident: str, historique: list[dict]) -> tuple[dict, dic
     chemin = controle.capturer(zone, "decision")
     etat = percevoir(str(chemin))
     journal = explorer.JOURNAL
-    notes = journal.read_text(encoding="utf-8").splitlines()[-35:] if journal.exists() else []
+    notes = journal.read_text(encoding="utf-8").splitlines()[-15:] if journal.exists() else []
     contexte = {
         "jeu": etat,
         "orientation": Orientation.charger(explorer.FICHIER).etat(),
         "observations_recentes": notes,
-        "historique_actions": historique[-8:],
+        "historique_actions": historique[-4:],
         "regles": [
             "Tout déplacement doit servir un objectif explicite.",
             "Sans objectif concret, explorer pour en découvrir.",
@@ -60,6 +60,21 @@ def _actions(mode_jeu: str) -> list[str]:
     return ["observe"]
 
 
+# Ce qui ne justifie pas un examen complet.
+DECOR = ("wall", "scrub", "tire", "weather vane", "yourself")
+
+
+def _nouveautes(notes: list[str]) -> list[str]:
+    return [n for n in notes if not any(mot in n.lower() for mot in DECOR)]
+
+
+def _selon_observation(actions: list[str], mode_jeu: str, nouveautes: list[str]) -> list[str]:
+    """En exploration, l'examen complet n'est proposé que s'il y a du nouveau."""
+    if mode_jeu == "exploration" and not nouveautes:
+        return [a for a in actions if a != "observe"]
+    return actions
+
+
 def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
               url: str) -> dict:
     from . import controle
@@ -78,7 +93,7 @@ def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
             return {"succes": True, "details": f"Fermeture de l'écran {courant}"}
         if courant == "exploration":
             from . import observer
-            notes = observer.examiner(titre=titre, nombre=6, vues=("centre",))
+            notes = observer.examiner(titre=titre)
             return {"succes": True, "details": notes[:12]}
         return {"succes": True, "details": f"Observation du mode {courant}, aucune action risquée."}
 
@@ -133,7 +148,12 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         contexte, zone = _contexte(titre, ident, historique)
         mode_jeu = contexte["jeu"]["mode"]
         contexte["strategie"] = strategie.contexte()
-        actions = _actions(mode_jeu)
+        nouveautes = []
+        if mode_jeu == "exploration":  # coup d'œil autour avant de décider
+            from . import observationproche
+            nouveautes = _nouveautes(observationproche.examiner(titre=titre))
+            contexte["observation_proche"] = nouveautes
+        actions = _selon_observation(_actions(mode_jeu), mode_jeu, nouveautes)
         try:
             choix = decision.decider(contexte, url=url, actions_disponibles=actions)
         except (OSError, ValueError, KeyError, TypeError) as erreur:

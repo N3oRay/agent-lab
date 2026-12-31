@@ -10,6 +10,9 @@ data/captures/observer*
 data/captures/arme*
 data/captures/decision*
 data/captures/dialogue*
+data/captures/observationproche.png
+data/captures/survol.png
+*.patch
 .venv/
 .pytest_cache/
 *.gguf

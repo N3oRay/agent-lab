@@ -3,22 +3,15 @@
 Aucun clic gauche : rien n'est ramassé, attaqué ni abordé.
 """
 import argparse
-import time
 
 import numpy as np
-from PIL import Image
 
-from . import controle, sauvegarde
-from .explorer import JOURNAL, noter_messages
-from .perception import mode, normaliser, percevoir
+from .explorer import JOURNAL
+from .survol import VUES, survoler
 
 PERSONNAGE = (320, 190)  # après la touche Début
-CASE = 20
-# Vues examinées : la touche fléchée qui fait défiler depuis la vue centrée.
-VUES = {"centre": None, "bas": "Down", "haut": "Up", "gauche": "Left", "droite": "Right"}
-CRANS = 8  # appuis par vue
+CASE = 10
 MARGE = 30  # un survol près d'un bord ferait défiler la vue
-
 
 def candidats(image, nombre: int = 10, rare: float = 0.02,
               seuil: float = 0.08) -> list[tuple[int, int]]:
@@ -54,71 +47,7 @@ def candidats(image, nombre: int = 10, rare: float = 0.02,
 
 def examiner(titre: str = "FALLOUT", nombre: int = 10,
              vues: tuple = ("centre", "bas")) -> list[str]:
-    ident, _ = controle.trouver_fenetre(titre)
-    controle.activer(ident)
-
-    def verifier():
-        if controle.xdotool("getactivewindow") != ident:
-            raise SystemExit("Le jeu n'est plus au premier plan : arrêt.")
-
-    def capture():
-        verifier()
-        _, zone = controle.trouver_fenetre(titre)
-        return controle.capturer(zone, "observer")
-
-    def cadrer(vue):
-        """Recentre sur le personnage, puis défile vers la vue voulue."""
-        verifier()
-        sauvegarde.appuyer("Home")
-        time.sleep(0.5)
-        for _ in range(CRANS if VUES[vue] else 0):
-            verifier()
-            sauvegarde.appuyer(VUES[vue])
-            time.sleep(0.1)
-        time.sleep(0.5)
-
-    def observer():
-        return controle.curseur(Image.open(capture()))
-
-    def deplacer(dx, dy):
-        verifier()
-        controle.xdotool("mousemove_relative", "--", str(dx), str(dy))
-        time.sleep(0.4)
-
-    notes = []
-    try:
-        for vue in vues:
-            cadrer(vue)
-            image = normaliser(Image.open(capture()))
-            if mode(image) != "exploration":
-                print(f"Mode {mode(image)} : rien à examiner.")
-                break
-            print(f"Vue : {vue}")
-            for n, (x, y) in enumerate(candidats(image, nombre), 1):
-                # Viser avec l'hexagone rouge : sa position se voit, donc se corrige.
-                ok, vu = controle.placer((x, y), observer, deplacer,
-                                         controle.GAIN_SOURIS, controle.clic_droit)
-                if not ok:
-                    print(f"{n}. ({x},{y}) non atteint (curseur vu en {vu})")
-                    continue
-                cadrer(vue)  # la visée a pu faire défiler la vue
-                verifier()
-                controle.clic_droit()  # flèche : le survol décrit l'objet
-                try:
-                    time.sleep(2)
-                    fichier = capture()
-                    Image.open(fichier).save(fichier.with_name(f"observer_{vue}_{n}.png"))
-                    neuves = noter_messages(percevoir(str(fichier))["messages"])
-                finally:
-                    if controle.xdotool("getactivewindow") == ident:
-                        controle.clic_droit()  # retour à l'hexagone
-                notes += neuves
-                lu = ", ".join(l[2:] for l in neuves) or "rien de nouveau"
-                print(f"{n}. ({x},{y}) {lu}")
-    finally:
-        if controle.xdotool("getactivewindow") == ident:
-            sauvegarde.appuyer("Home")
-    return notes
+    return survoler(titre, lambda image: candidats(image, nombre), vues)
 
 
 def main():

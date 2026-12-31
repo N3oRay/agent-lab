@@ -1,0 +1,7 @@
+- You see: Weather Vane.
+- You see: Exit Grid.
+- You see: Wall.
+- You see Seth, leader of the guards of Shady Sands.
+- You see: Doorway.
+- You see Katrina. She has a very pretty smile.
+- You see: Scrub.

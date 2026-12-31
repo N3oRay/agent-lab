@@ -297,21 +297,23 @@ def clic_droit():
     time.sleep(0.4)
 
 
+def deplacer_souris(ident: str, dx: int, dy: int):
+    """Mouvement relatif de la souris du jeu (unités 640x480)."""
+    if xdotool("getactivewindow") != ident:
+        raise SystemExit("Le jeu n'est plus au premier plan : arrêt.")
+    # Le pointeur système repart du centre pour ne pas sortir de la fenêtre.
+    xdotool("mousemove", "--window", ident, "640", "360")
+    xdotool("mousemove_relative", "--", str(dx), str(dy))
+    time.sleep(0.3)
+
+
 def poser(ident: str, x: int, y: int):
     """Met la souris du jeu au pixel près (x, y en 640x480), sans dépendre de
     l'hexagone : on la pousse dans le coin haut gauche puis on compte."""
-    def deplacer(dx, dy):
-        if xdotool("getactivewindow") != ident:
-            raise SystemExit("Le jeu n'est plus au premier plan : arrêt.")
-        # Le pointeur système repart du centre pour ne pas sortir de la fenêtre.
-        xdotool("mousemove", "--window", ident, "640", "360")
-        xdotool("mousemove_relative", "--", str(dx), str(dy))
-        time.sleep(0.3)
-
     for _ in range(3):
-        deplacer(-300, -200)
-    deplacer(x // 2, y // 2)
-    deplacer(x - x // 2, y - y // 2)
+        deplacer_souris(ident, -300, -200)
+    deplacer_souris(ident, x // 2, y // 2)
+    deplacer_souris(ident, x - x // 2, y - y // 2)
 
 
 def analyser(chemin: Path):
