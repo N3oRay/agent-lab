@@ -23,7 +23,8 @@ def points(image, nombre: int) -> list[tuple[int, int]]:
             if not (abs(x - 320) < 18 and -50 < y - 190 < 25)][:nombre]
 
 
-def parler(nom: str, titre: str = "FALLOUT", nombre: int = 14) -> bool:
+def parler(nom: str, titre: str = "FALLOUT", nombre: int = 14,
+           d_abord: tuple[int, int] | None = None) -> bool:
     if not arme.ranger(titre):  # on n'aborde personne l'arme à la main
         return False
     ident, _ = controle.trouver_fenetre(titre)
@@ -56,7 +57,10 @@ def parler(nom: str, titre: str = "FALLOUT", nombre: int = 14) -> bool:
         return False
 
     recentrer()
-    for n, (x, y) in enumerate(points(voir(), nombre), 1):
+    cibles = points(voir(), nombre)
+    if d_abord:  # là où la personne vient d'être vue
+        cibles.insert(0, d_abord)
+    for n, (x, y) in enumerate(cibles, 1):
         controle.poser(ident, x, y)
         recentrer()  # le passage par le coin a fait défiler la vue
         for dx in (2, -2):  # un frémissement relance la description du jeu

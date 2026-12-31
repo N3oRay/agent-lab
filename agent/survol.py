@@ -7,17 +7,22 @@ import time
 from PIL import Image, ImageChops
 
 from . import controle, sauvegarde
-from .explorer import noter_messages
+from .explorer import noter_messages, phrases
 from .fleche import fleche_vue
 from .perception import MESSAGES, mode, normaliser, percevoir
 
 VUES = {"centre": None, "bas": "Down", "haut": "Up", "gauche": "Left", "droite": "Right"}
 CRANS = 8  # appuis sur la touche fléchée pour changer de vue
-ATTENTE = 2.5  # secondes au plus avant de conclure que rien n'est décrit
+ATTENTE = 2.0  # secondes au plus avant de conclure que rien n'est décrit
 
 
-def survoler(titre: str, choisir_points, vues=("centre",)) -> list[str]:
-    """`choisir_points(image 640x480)` donne les points ; renvoie les notes neuves."""
+def survoler(titre: str, choisir_points, vues=("centre",), patience: int | None = None,
+             vus: list | None = None) -> list[str]:
+    """`choisir_points(image 640x480)` donne les points ; renvoie les notes neuves.
+
+    `patience` : abandonne une vue après autant de points muets à la suite.
+    `vus` reçoit (vue, x, y, phrase) pour tout ce qui est décrit, même déjà connu.
+    """
     ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
 
@@ -77,11 +82,16 @@ def survoler(titre: str, choisir_points, vues=("centre",)) -> list[str]:
                 break
             points = choisir_points(image)
             print(f"Vue : {vue}, {len(points)} point(s)")
+            muets = 0
             for n, (x, y) in enumerate(points, 1):
+                if patience and muets >= patience:
+                    print(f"{muets} points muets : vue terminée")
+                    break
                 avant = voir().crop(MESSAGES)
                 if not viser(x, y, vue):
                     position = None
                     print(f"{n}. ({x},{y}) flèche non reconnue")
+                    muets += 1
                     continue
                 position = (x, y)
                 fin = time.monotonic() + ATTENTE
@@ -92,8 +102,12 @@ def survoler(titre: str, choisir_points, vues=("centre",)) -> list[str]:
                     if change or time.monotonic() >= fin:
                         break
                     time.sleep(0.2)
-                neuves = (noter_messages(percevoir(str(fichier))["messages"])
-                          if change else [])
+                texte = percevoir(str(fichier))["messages"] if change else ""
+                neuves = noter_messages(texte) if change else []
+                decrit = phrases(texte)
+                if decrit and vus is not None:
+                    vus.append((vue, x, y, decrit[-1]))
+                muets = 0 if neuves else muets + 1
                 notes += neuves
                 lu = ", ".join(l[2:] for l in neuves) or "rien de nouveau"
                 print(f"{n}. ({x},{y}) {lu}")
@@ -102,4 +116,6 @@ def survoler(titre: str, choisir_points, vues=("centre",)) -> list[str]:
             if en_fleche:
                 controle.clic_droit()  # retour au mode déplacement
             sauvegarde.appuyer("Home")
+            time.sleep(0.3)
+            fremir()  # l'hexagone ne se redessine qu'après un mouvement
     return notes

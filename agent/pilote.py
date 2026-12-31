@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import decision
+from . import decision, rencontres
 from .perception import mode, normaliser, percevoir
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -75,8 +75,15 @@ def _selon_observation(actions: list[str], mode_jeu: str, nouveautes: list[str])
     return actions
 
 
+def _aller_parler(nom: str) -> decision.Decision:
+    return decision.Decision(
+        action="talk", objectif=f"parler à {nom}",
+        raison="personne visible à qui l'agent n'a pas encore parlé",
+        cible=nom, ton="polite", confiance=1.0)
+
+
 def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
-              url: str) -> dict:
+              url: str, point: tuple[int, int] | None = None) -> dict:
     from . import controle
     from .perception import mode, normaliser
     print(f"[ACTION] {choix.action} | objectif={choix.objectif} | "
@@ -123,7 +130,7 @@ def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
         if not cible:
             return {"succes": False, "erreur": "Aucune cible de conversation."}
         from . import parler, dialogue
-        engagee = parler.parler(cible, titre=titre)
+        engagee = parler.parler(cible, titre=titre, d_abord=point)
         if engagee:
             nombre = dialogue.converser(url=url, titre=titre, maximum=8)
             return {"succes": nombre > 0, "details": f"Conversation avec {cible}, {nombre} réponse(s)"}
@@ -148,20 +155,40 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         contexte, zone = _contexte(titre, ident, historique)
         mode_jeu = contexte["jeu"]["mode"]
         contexte["strategie"] = strategie.contexte()
-        nouveautes = []
+        nouveautes, cible = [], None
         if mode_jeu == "exploration":  # coup d'œil autour avant de décider
-            from . import observationproche
-            nouveautes = _nouveautes(observationproche.examiner(titre=titre))
+            from . import explorer, observationproche
+            from .orientation import Orientation
+            vus = []
+            nouveautes = _nouveautes(observationproche.examiner(titre=titre, vus=vus))
+            personnes = rencontres.visibles(vus)
+            ici = list(Orientation.charger(explorer.FICHIER).carte.position)
+            for p in personnes:
+                rencontres.noter(p["nom"], vu_en=ici, direction=p["direction"])
+            connus = rencontres.charger()
+            cible = rencontres.a_aborder(personnes, connus)
             contexte["observation_proche"] = nouveautes
+            contexte["personnes_visibles"] = personnes
+            contexte["objets_visibles"] = sorted(
+                {v[3] for v in vus if not rencontres.nom_personne(v[3])})
+            contexte["personnes_connues"] = connus
         actions = _selon_observation(_actions(mode_jeu), mode_jeu, nouveautes)
-        try:
-            choix = decision.decider(contexte, url=url, actions_disponibles=actions)
-        except (OSError, ValueError, KeyError, TypeError) as erreur:
-            print(f"[ARRÊT] Arbitrage impossible : {erreur}", flush=True)
-            break
+        if cible:  # règle Python : le petit modèle préfère toujours explorer
+            choix = _aller_parler(cible["nom"])
+        else:
+            try:
+                choix = decision.decider(contexte, url=url, actions_disponibles=actions)
+            except (OSError, ValueError, KeyError, TypeError) as erreur:
+                print(f"[ARRÊT] Arbitrage impossible : {erreur}", flush=True)
+                break
 
         choix = strategie.choisir(choix, mode_jeu)
-        resultat = _executer(choix, titre, ident, zone, url)
+        resultat = _executer(choix, titre, ident, zone, url,
+                             cible["point"] if cible else None)
+        if cible and choix.action == "talk":
+            fiche = rencontres.charger().get(cible["nom"], {})
+            rencontres.noter(cible["nom"], parle=bool(resultat.get("succes")),
+                             essais=fiche.get("essais", 0) + 1)
         resultat["strategie"] = strategie.noter(choix, resultat)
         entree = {
             "cycle": numero, "action": choix.action, "objectif": choix.objectif,

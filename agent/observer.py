@@ -45,14 +45,16 @@ def candidats(image, nombre: int = 10, rare: float = 0.02,
     return points
 
 
-def examiner(titre: str = "FALLOUT", nombre: int = 10,
+def examiner(titre: str = "FALLOUT", nombre: int = 8,
              vues: tuple = ("centre", "bas")) -> list[str]:
-    return survoler(titre, lambda image: candidats(image, nombre), vues)
+    from .parler import points  # personnages d'abord, puis objets
+
+    return survoler(titre, lambda image: points(image, nombre), vues, patience=4)
 
 
 def main():
     p = argparse.ArgumentParser(prog="agent.observer")
-    p.add_argument("--nombre", type=int, default=10)
+    p.add_argument("--nombre", type=int, default=8)
     p.add_argument("--titre", default="FALLOUT")
     p.add_argument("--vues", nargs="+", choices=list(VUES), default=["centre", "bas"])
     a = p.parse_args()

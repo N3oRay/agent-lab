@@ -18,8 +18,8 @@ def candidats(image, nombre: int = NOMBRE_MAX, rayon: int = RAYON):
 
 
 def examiner(titre: str = "FALLOUT", nombre: int = NOMBRE_MAX,
-             rayon: int = RAYON) -> list[str]:
-    return survoler(titre, lambda image: candidats(image, nombre, rayon))
+             rayon: int = RAYON, vus: list | None = None) -> list[str]:
+    return survoler(titre, lambda image: candidats(image, nombre, rayon), vus=vus)
 
 
 def main():

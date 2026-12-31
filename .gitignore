@@ -12,6 +12,7 @@ data/captures/decision*
 data/captures/dialogue*
 data/captures/observationproche.png
 data/captures/survol.png
+data/captures/avant_decision.png
 *.patch
 .venv/
 .pytest_cache/
