@@ -1,4 +1,4 @@
-- You see Katrina. She has a very pretty smile.
 - You see: Wall.
 - You see Seth, leader of the guards of Shady
 - You see: Scrub.
+- You see Katrina. She has a very pretty smile.
