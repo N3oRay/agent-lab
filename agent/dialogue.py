@@ -1,11 +1,12 @@
 """Conversation : lit la réplique et les réponses, en choisit une, la note."""
 import argparse
 import json
+import re
 import time
 
 from PIL import Image
 
-from . import controle, llm
+from . import controle, llm, objectifs
 from .explorer import JOURNAL
 from .perception import _ocr, _pixels, cadre, mode, normaliser
 
@@ -123,11 +124,38 @@ def lire(chemin) -> tuple[str, list[str]]:
     return _texte(_zone(jeu, REPLIQUE)), reponses
 
 
+# Tolèrent les lectures abîmées (« I! want », « Tell ~2 about », « Whe.. »).
+DEMANDE = re.compile(
+    r"^\W*(i\W{0,2}\s*want to know|i.d .ike .*info|tell.{0,8}about|what (should|can) i"
+    r"|whe\S{0,3} (can|was|is))", re.IGNORECASE)
+ADIEU = re.compile(r"all for now|that.?s all|nothing else|maybe later|goodbye|\[done\]",
+                   re.IGNORECASE)
+
+
+def _lettres(texte: str) -> str:
+    return re.sub(r"[^a-z]", "", texte.lower())
+
+
+def choix_evident(reponses: list[str], passe: list) -> int | None:
+    """Sans modèle : poser chaque question une fois, puis prendre congé."""
+    posees = {_lettres(r) for _, r in passe}
+    demandes = [n for n, r in enumerate(reponses, 1) if DEMANDE.search(r)]
+    for n in demandes:
+        if _lettres(reponses[n - 1]) not in posees:
+            return n
+    if demandes:  # tout a été demandé
+        return next((n for n, r in enumerate(reponses, 1) if ADIEU.search(r)), None)
+    return None
+
+
 def choisir(url: str, replique: str, reponses: list[str], passe: list) -> int:
     """Numéro (à partir de 1) : le choix du modèle, sauf s'il juge une autre
     réponse moins agressive."""
     if len(reponses) == 1:  # rien à décider
         return 1
+    evident = choix_evident(reponses, passe)
+    if evident:
+        return evident
     liste = "\n".join(f"{n}. {r}" for n, r in enumerate(reponses, 1))
     total = len(reponses)
     schema = {
@@ -173,6 +201,10 @@ def converser(url: str = "http://127.0.0.1:8090", titre: str = "FALLOUT",
             print("Pas de dialogue à l'écran.")
             break
         replique, reponses = lire(chemin)
+        but = objectifs.extraire(replique)
+        if but:
+            objectifs.ajouter(but["qui"], but["direction"])
+            print(f"Objectif noté : voir {but['qui']} ({but['direction'] or 'lieu inconnu'})")
         if not reponses or len(reponses) > 9:
             print(f"Réponses illisibles : voir {chemin}")
             break
@@ -225,6 +257,10 @@ def main():
             print("Pas de dialogue à l'écran.")
             break
         replique, reponses = lire(chemin)
+        but = objectifs.extraire(replique)
+        if but:
+            objectifs.ajouter(but["qui"], but["direction"])
+            print(f"Objectif noté : voir {but['qui']} ({but['direction'] or 'lieu inconnu'})")
         if not reponses or len(reponses) > 9:
             print(f"Réponses illisibles : voir {chemin}")
             break

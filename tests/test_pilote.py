@@ -1,4 +1,4 @@
-from agent.pilote import DESTINATIONS, _actions, _nouveautes, _selon_observation
+from agent.pilote import DESTINATIONS, _actions, _nouveautes, _sans_bavardage, _selon_observation
 
 
 def test_actions_dialogue():
@@ -21,3 +21,10 @@ def test_observer_seulement_s_il_y_a_du_nouveau():
                                                _nouveautes(["- You see: Wall."]))
     assert "observe" in _selon_observation(actions, "exploration",
                                            _nouveautes(["- You see: Dog."]))
+
+
+def test_pas_de_conversation_sans_personne_a_aborder():
+    actions = _actions("exploration")
+    assert "talk" not in _sans_bavardage(actions, "exploration", None)
+    assert "talk" in _sans_bavardage(actions, "exploration", {"nom": "Seth"})
+    assert "talk" in _sans_bavardage(_actions("dialogue"), "dialogue", None)

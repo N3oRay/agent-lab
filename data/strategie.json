@@ -1,7 +1,7 @@
 {
   "objectif_actif": "exploration",
   "echecs": {
-    "exploration": 1,
+    "exploration": 0,
     "parler a katrina": 0,
     "parler a seth": 0
   },

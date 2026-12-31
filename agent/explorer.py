@@ -47,7 +47,7 @@ def noter_messages(texte: str, fichier: Path = JOURNAL) -> list[str]:
 
 
 def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = None,
-             objectif: int | None = None) -> dict:
+             objectif: int | None = None, cap: str | None = None) -> dict:
     """Explore vers l'inconnu ; s'arrête à `objectif` cases nouvelles ou après `pas`."""
     if emplacement:
         sauvegarde.lancer("charger", emplacement, titre)
@@ -106,7 +106,7 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         if mode(avant) != "exploration":
             raison = f"mode {mode(avant)} non géré"
             break
-        action = orientation.choisir_exploration(CIBLES)
+        action = orientation.choisir_exploration(CIBLES, cap)
         verifier()
         clic = agir(action, ident, zone)
         # Un curseur introuvable est une panne, pas un obstacle.

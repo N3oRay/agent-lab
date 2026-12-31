@@ -46,8 +46,9 @@ class Orientation:
         # d'agent.explorer(pas=1). C'était une source majeure de perte de mémoire.
         return cls(Carte.charger(chemin))
 
-    def choisir_exploration(self, cibles: dict[str, tuple[int, int]]) -> str:
-        return self.carte.choisir(cibles)
+    def choisir_exploration(self, cibles: dict[str, tuple[int, int]],
+                            cap: str | None = None) -> str:
+        return self.carte.choisir(cibles, cap)
 
     def actualiser(
         self,

@@ -52,3 +52,20 @@ def test_ne_clique_que_la_reponse_surlignee():
         assert dialogue.cliquer(2, "1", lambda: "x")
 
     assert clics == [360]
+
+
+def test_pose_les_questions_avant_de_partir_sans_modele():
+    reponses = ["I! want to know about the Radscorpions.",
+                "I want to know about the raiders.", "Nothing else, thanks."]
+    passe = []
+    with patch.object(dialogue.llm, "demander", side_effect=AssertionError):
+        for attendu in (1, 2, 3):
+            n = dialogue.choisir("u", "?", reponses, passe)
+            assert n == attendu
+            passe.append(("?", reponses[n - 1]))
+
+
+def test_laisse_le_modele_juger_les_autres_cas():
+    armes = ["Why should I? This looks like a dangerous world.", "Why's that?",
+             "Maybe I will, maybe I won't."]
+    assert dialogue.choix_evident(armes, []) is None

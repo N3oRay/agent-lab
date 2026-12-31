@@ -6,6 +6,7 @@ import numpy as np
 
 CENTRE = (320, 190)  # personnage après la touche Origine (Home)
 CASE = 70            # taille d'une case de la carte, en pixels 640x480
+CAPS = {"nord": (0, -1), "sud": (0, 1), "est": (1, 0), "ouest": (-1, 0)}
 
 
 def decalage(avant, apres) -> tuple[int, int, float]:
@@ -36,14 +37,19 @@ class Carte:
     def case(p) -> tuple[int, int]:
         return (round(p[0] / CASE), round(p[1] / CASE))
 
-    def choisir(self, cibles: dict) -> str:
+    def choisir(self, cibles: dict, cap: str | None = None) -> str:
         """Évite les blocages connus, puis préfère la case la moins visitée."""
         ici = self.case(self.position)
 
         def cout(action):
             cx, cy = cibles[action]
             but = (self.position[0] + cx - CENTRE[0], self.position[1] + cy - CENTRE[1])
-            return (self.essais.get((ici, action), 0), self.visites.get(self.case(but), 0))
+            visites = self.visites.get(self.case(but), 0)
+            if cap:  # favorise le cap, sans tourner en rond sur les mêmes cases
+                dx, dy = cx - CENTRE[0], cy - CENTRE[1]
+                accord = (dx * CAPS[cap][0] + dy * CAPS[cap][1]) / (dx * dx + dy * dy) ** 0.5
+                visites -= 2 * accord
+            return (self.essais.get((ici, action), 0), visites)
 
         return min(cibles, key=cout)
 

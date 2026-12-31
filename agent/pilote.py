@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import decision, rencontres
+from . import decision, objectifs, rencontres
 from .perception import mode, normaliser, percevoir
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -82,8 +82,16 @@ def _aller_parler(nom: str) -> decision.Decision:
         cible=nom, ton="polite", confiance=1.0)
 
 
+def _sans_bavardage(actions: list[str], mode_jeu: str, cible) -> list[str]:
+    """Le modèle recopiait « parler à Seth » : sans personne à aborder, pas de talk."""
+    if mode_jeu == "exploration" and not cible:
+        return [a for a in actions if a != "talk"]
+    return actions
+
+
 def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
-              url: str, point: tuple[int, int] | None = None) -> dict:
+              url: str, point: tuple[int, int] | None = None,
+              cap: str | None = None) -> dict:
     from . import controle
     from .perception import mode, normaliser
     print(f"[ACTION] {choix.action} | objectif={choix.objectif} | "
@@ -106,7 +114,7 @@ def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
 
     if choix.action == "explore":
         from . import explorer
-        bilan = explorer.explorer(pas=1, titre=titre, objectif=1)
+        bilan = explorer.explorer(pas=1, titre=titre, objectif=1, cap=cap)
         panne = "curseur" in bilan.get("raison", "") or "mesure visuelle" in bilan.get("raison", "")
         return {"succes": not panne, "panne_technique": panne, "details": bilan,
                 **({"erreur": bilan.get("raison", "Panne technique")} if panne else {})}
@@ -155,7 +163,7 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         contexte, zone = _contexte(titre, ident, historique)
         mode_jeu = contexte["jeu"]["mode"]
         contexte["strategie"] = strategie.contexte()
-        nouveautes, cible = [], None
+        nouveautes, cible, but = [], None, None
         if mode_jeu == "exploration":  # coup d'œil autour avant de décider
             from . import explorer, observationproche
             from .orientation import Orientation
@@ -172,9 +180,20 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
             contexte["objets_visibles"] = sorted(
                 {v[3] for v in vus if not rencontres.nom_personne(v[3])})
             contexte["personnes_connues"] = connus
+            deja = [q["nom"] for q in personnes if connus.get(q["nom"], {}).get("parle")]
+            if deja:
+                print(f"Déjà abordés : {', '.join(deja)} (data/rencontres.json)")
+            but = objectifs.actif(connus)
+            contexte["objectif_en_cours"] = but
         actions = _selon_observation(_actions(mode_jeu), mode_jeu, nouveautes)
+        actions = _sans_bavardage(actions, mode_jeu, cible)
         if cible:  # règle Python : le petit modèle préfère toujours explorer
             choix = _aller_parler(cible["nom"])
+        elif but:  # un but connu : inutile de demander au modèle où aller
+            choix = decision.Decision(
+                action="explore",
+                objectif=f"trouver {but['qui']} ({but['direction'] or 'lieu inconnu'})",
+                raison="objectif tiré d'un dialogue", confiance=1.0)
         else:
             try:
                 choix = decision.decider(contexte, url=url, actions_disponibles=actions)
@@ -184,7 +203,8 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
 
         choix = strategie.choisir(choix, mode_jeu)
         resultat = _executer(choix, titre, ident, zone, url,
-                             cible["point"] if cible else None)
+                             cible["point"] if cible else None,
+                             but["direction"] if but else None)
         if cible and choix.action == "talk":
             fiche = rencontres.charger().get(cible["nom"], {})
             rencontres.noter(cible["nom"], parle=bool(resultat.get("succes")),
