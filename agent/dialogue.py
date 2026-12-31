@@ -98,6 +98,8 @@ def cliquer(n: int, ident: str, capture, essais: int = 8) -> bool:
             controle.xdotool("mousedown", "1")
             time.sleep(0.1)
             controle.xdotool("mouseup", "1")
+            time.sleep(0.2)
+            deplacer(420, -200)  # la flèche ne doit pas cacher le texte suivant
             return True
         if survolee is None:
             aller(vues[n - 1][0])
