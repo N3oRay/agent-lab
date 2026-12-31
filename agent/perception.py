@@ -54,8 +54,8 @@ def normaliser(image: Image.Image) -> Image.Image:
     return image.convert("RGB").crop(cadre(image)).resize((640, 480), Image.LANCZOS)
 
 
-def _ocr(zone: Image.Image, masque, psm: int, extra=()) -> str:
-    grand = zone.resize((zone.width * 5, zone.height * 5), Image.BICUBIC)
+def _ocr(zone: Image.Image, masque, psm: int, extra=(), echelle: int = 5) -> str:
+    grand = zone.resize((zone.width * echelle, zone.height * echelle), Image.BICUBIC)
     noir_blanc = Image.new("L", grand.size)
     noir_blanc.putdata([0 if masque(*p) else 255 for p in _pixels(grand)])
     with tempfile.NamedTemporaryFile(suffix=".png") as f:
@@ -353,8 +353,15 @@ def detecter_ancrage_joueur(image: Image.Image) -> dict:
     }
 
 def percevoir(chemin: str) -> dict:
-    image = normaliser(Image.open(chemin))
-    messages = _ocr(image.crop(MESSAGES), lambda r, g, b: g > 120 and r < 150, 6)
+    brut = Image.open(chemin).convert("RGB")
+    image = normaliser(brut)
+    # Le texte est lu à la résolution d'origine : réduit à 640x480, « Wall »
+    # devenait « Boil ».
+    jeu = brut.crop(cadre(brut))
+    fx, fy = jeu.width / 640, jeu.height / 480
+    g, h, d, b = MESSAGES
+    texte = jeu.crop((round(g * fx), round(h * fy), round(d * fx), round(b * fy)))
+    messages = _ocr(texte, lambda r, g, b: g > 150 and r < 150, 6, echelle=2)
     return {"mode": mode(image), "pv": _nombre(image, PV), "ca": _nombre(image, CA),
             "messages": messages}
 

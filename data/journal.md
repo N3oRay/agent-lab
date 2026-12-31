@@ -1,0 +1,3 @@
+- You see: Dog.
+- You see Katrina. She has a very pretty smile.
+- You see: Wall.

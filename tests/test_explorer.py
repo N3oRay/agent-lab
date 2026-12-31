@@ -37,3 +37,9 @@ def test_s_arrete_quand_l_objectif_est_atteint(tmp_path):
     assert bilan == {"atteint": True, "raison": "objectif atteint",
                      "cases_nouvelles": 3, "pas": 3}
     assert (tmp_path / "journal.md").read_text() == "- You see: Beeds.\n"
+
+
+def test_une_phrase_sur_deux_lignes_est_notee_entiere(tmp_path):
+    texte = "eYou see Katrina. She has\n\na very pretty smile.\n\neYou see: Wall."
+    assert explorer.noter_messages(texte, tmp_path / "j.md") == [
+        "- You see Katrina. She has a very pretty smile.", "- You see: Wall."]

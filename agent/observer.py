@@ -5,7 +5,8 @@ Aucun clic gauche : rien n'est ramassé, attaqué ni abordé.
 import argparse
 import time
 
-from PIL import Image, ImageChops, ImageStat
+import numpy as np
+from PIL import Image
 
 from . import controle, sauvegarde
 from .explorer import JOURNAL, noter_messages
@@ -16,24 +17,28 @@ CASE = 20
 MARGE = 30  # un survol près d'un bord ferait défiler la vue
 
 
-def candidats(image, nombre: int = 8, seuil: float = 0.12) -> list[tuple[int, int]]:
-    """Points dont la couleur tranche sur le sol (image 640x480), les plus nets d'abord."""
-    zone = image.convert("RGB").crop((0, 0, 640, 378))
-    sol = Image.new("RGB", zone.size, tuple(ImageStat.Stat(zone).median))
-    r, g, b = ImageChops.difference(zone, sol).split()
-    ecart = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 255 if v > 55 else 0)
-    parts = ecart.resize((640 // CASE, 378 // CASE), Image.BOX,
-                         box=(0, 0, 640, 378 // CASE * CASE))
+def candidats(image, nombre: int = 10, rare: float = 0.02,
+              seuil: float = 0.08) -> list[tuple[int, int]]:
+    """Points aux couleurs rares dans la vue (image 640x480) : le sol est
+    fréquent, les objets et les personnages non."""
+    a = np.asarray(image.convert("RGB"))[:378, :640] >> 4
+    r, v, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    code = r * 256 + v * 16 + b
+    parts = (np.bincount(code.ravel(), minlength=4096) / code.size).reshape(16, 16, 16)
+    # Les teintes voisines sont cumulées : une nuance du sol n'est pas un objet.
+    voisines = sum(np.roll(parts, (i, j, k), (0, 1, 2))
+                   for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1))
+    insolite = voisines.ravel()[code] < rare
+    cases = insolite[:378 // CASE * CASE].reshape(
+        378 // CASE, CASE, 640 // CASE, CASE).mean(axis=(1, 3))
 
     notes = []
-    for j in range(parts.height):
-        for i in range(parts.width):
-            x, y = i * CASE + CASE // 2, j * CASE + CASE // 2
-            part = parts.getpixel((i, j)) / 255
-            au_personnage = abs(x - PERSONNAGE[0]) < 30 and -60 < y - PERSONNAGE[1] < 25
-            au_bord = not (MARGE <= x < 640 - MARGE and MARGE <= y)
-            if part >= seuil and not au_personnage and not au_bord:
-                notes.append((part, x, y))
+    for j, i in zip(*np.nonzero(cases >= seuil)):
+        x, y = int(i) * CASE + CASE // 2, int(j) * CASE + CASE // 2
+        au_personnage = abs(x - PERSONNAGE[0]) < 30 and -60 < y - PERSONNAGE[1] < 25
+        au_bord = not (MARGE <= x < 640 - MARGE and MARGE <= y)
+        if not au_personnage and not au_bord:
+            notes.append((float(cases[j, i]), x, y))
 
     points = []
     for _, x, y in sorted(notes, reverse=True):
@@ -44,7 +49,7 @@ def candidats(image, nombre: int = 8, seuil: float = 0.12) -> list[tuple[int, in
     return points
 
 
-def examiner(titre: str = "FALLOUT", nombre: int = 8) -> list[str]:
+def examiner(titre: str = "FALLOUT", nombre: int = 10) -> list[str]:
     ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
 
@@ -99,7 +104,7 @@ def examiner(titre: str = "FALLOUT", nombre: int = 8) -> list[str]:
 
 def main():
     p = argparse.ArgumentParser(prog="agent.observer")
-    p.add_argument("--nombre", type=int, default=8)
+    p.add_argument("--nombre", type=int, default=10)
     p.add_argument("--titre", default="FALLOUT")
     a = p.parse_args()
     notes = examiner(a.titre, a.nombre)
