@@ -119,6 +119,9 @@ def _part(image, zone, critere) -> float:
 
 def mode(image) -> str:
     rouge = lambda r, g, b: r > 90 and g < 50 and b < 50
+    # Dialogue : boutons rouges BARTER et TELL ME ABOUT.
+    if all(_part(image, (593, y - 6, 606, y + 7), rouge) > 0.2 for y in (337, 413)):
+        return "dialogue"
     # Écran Save/Load Game : boutons DONE et CANCEL (restent visibles sous les dialogues).
     if all(_part(image, (x - 7, 351, x + 8, 366), rouge) > 0.05 for x in (399, 503)):
         return "sauvegarde"

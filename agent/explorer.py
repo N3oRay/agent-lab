@@ -17,18 +17,24 @@ JOURNAL = FICHIER.with_name("journal.md")
 A_FERMER = ("inventaire", "fouille", "sauvegarde", "carte")
 
 
+def phrases(texte: str) -> list[str]:
+    """Messages du jeu commençant par « You », dans l'ordre d'affichage."""
+    lignes = []
+    for brute in filter(None, map(str.strip, texte.splitlines())):
+        # Phrase coupée : la ligne précédente n'est pas terminée.
+        if lignes and not lignes[-1].endswith((".", "!", "?")) and "You " not in brute:
+            lignes[-1] += " " + brute
+        else:
+            lignes.append(brute)
+    return [p.strip() for p in re.findall(r"You [A-Za-z].*", "\n".join(lignes))]
+
+
 def noter_messages(texte: str, fichier: Path = JOURNAL) -> list[str]:
     """Ajoute au journal les phrases du jeu (« You see: … ») encore inconnues."""
     connues = set(fichier.read_text(encoding="utf-8").splitlines()) if fichier.exists() else set()
     neuves = []
-    lignes = []
-    for brute in filter(None, map(str.strip, texte.splitlines())):
-        if lignes and re.match(r"[a-z][a-z ]", brute):  # phrase coupée en deux
-            lignes[-1] += " " + brute
-        else:
-            lignes.append(brute)
-    for phrase in re.findall(r"You [A-Za-z].*", "\n".join(lignes)):
-        ligne = f"- {phrase.strip()}"
+    for phrase in phrases(texte):
+        ligne = f"- {phrase}"
         if ligne not in connues:
             connues.add(ligne)
             neuves.append(ligne)

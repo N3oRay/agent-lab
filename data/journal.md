@@ -2,3 +2,6 @@
 - You see Seth, leader of the guards of Shady
 - You see: Scrub.
 - You see Katrina. She has a very pretty smile.
+- Dialogue : « I am unarmed, please put your weapon away. » -> Why's that?
+- Dialogue : « If you don’t put your weapon away, I will not talk with you. [here are many people lke me. You should only use force if the situation calls for :t. » -> Hmm, ok.
+- Dialogue : « If you don’t put your weapon away, I will not talk with you. [here are many people lke me. You should only use force if the situation calls for :t. » -> Hmm, ok.
