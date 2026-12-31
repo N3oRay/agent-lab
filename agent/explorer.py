@@ -7,7 +7,8 @@ from pathlib import Path
 from PIL import Image
 
 from . import controle, sauvegarde
-from .carte import Carte, decalage
+from .carte import decalage
+from .orientation import Orientation
 from .infos import point_rouge
 from .jouer import CIBLES, a_change, agir
 from .perception import mode, normaliser, percevoir
@@ -50,7 +51,11 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
     """Explore vers l'inconnu ; s'arrête à `objectif` cases nouvelles ou après `pas`."""
     if emplacement:
         sauvegarde.lancer("charger", emplacement, titre)
-    carte = Carte.charger(FICHIER) if emplacement else Carte()
+    orientation = Orientation.charger(FICHIER)
+    carte = orientation.carte
+    if emplacement:
+        # Le chargement d’une sauvegarde du jeu nécessite un nouvel ancrage local.
+        carte.position = (0, 0)
     ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
 
@@ -101,7 +106,7 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         if mode(avant) != "exploration":
             raison = f"mode {mode(avant)} non géré"
             break
-        action = carte.choisir(CIBLES)
+        action = orientation.choisir_exploration(CIBLES)
         verifier()
         clic = agir(action, ident, zone)
         # Un curseur introuvable est une panne, pas un obstacle.
@@ -124,15 +129,15 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         _, apres = centrer()
         if mode(apres) != "exploration":
             continue  # traité au début du pas suivant
-        dx, dy, nettete = decalage(avant, apres)
-        if nettete < 8:
-            raison = f"position incertaine (netteté {nettete:.0f})"
+        mesure = orientation.actualiser(action, avant, apres, clic, mesurer=decalage)
+        if not mesure.fiable:
+            raison = mesure.raison
             break
-        # Le décor glisse à l'opposé du déplacement du personnage.
-        neuve = carte.noter(action, -dx, -dy) if clic else carte.noter(action, 0, 0)
-        print(f"[{i}/{pas}] {action} : déplacement ({-dx},{-dy}), netteté {nettete:.0f}"
+        neuve = mesure.nouvelle_case
+        print(f"[{i}/{pas}] {action} : déplacement ({mesure.dx},{mesure.dy}), "
+              f"netteté {mesure.nettete:.0f}, position={mesure.position}"
               f"{', case nouvelle' if neuve else ''}")
-        carte.enregistrer(FICHIER)
+        orientation.enregistrer(FICHIER)
         faits, nouvelles = i, nouvelles + neuve
         for ligne in noter_messages(percevoir(str(controle.DOSSIER / "explorer.png"))["messages"]):
             print(f"    noté : {ligne[2:]}")

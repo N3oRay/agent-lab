@@ -25,6 +25,7 @@ DESTINATIONS = {
 
 def _contexte(titre: str, ident: str, historique: list[dict]) -> tuple[dict, dict]:
     from . import controle, explorer
+    from .orientation import Orientation
     from .perception import percevoir
     if controle.xdotool("getactivewindow") != ident:
         raise RuntimeError("Fallout n'est plus au premier plan.")
@@ -35,6 +36,7 @@ def _contexte(titre: str, ident: str, historique: list[dict]) -> tuple[dict, dic
     notes = journal.read_text(encoding="utf-8").splitlines()[-35:] if journal.exists() else []
     contexte = {
         "jeu": etat,
+        "orientation": Orientation.charger(explorer.FICHIER).etat(),
         "observations_recentes": notes,
         "historique_actions": historique[-8:],
         "regles": [

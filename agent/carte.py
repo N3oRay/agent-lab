@@ -75,11 +75,13 @@ class Carte:
             "essais": [[*c, a, n] for (c, a), n in self.essais.items()]}))
 
     @classmethod
-    def charger(cls, chemin: Path, depart=(0, 0)) -> "Carte":
+    def charger(cls, chemin: Path, depart=None) -> "Carte":
         carte = cls()
         if chemin.exists():
             d = json.loads(chemin.read_text())
             carte.visites = {(x, y): n for x, y, n in d["visites"]}
             carte.essais = {((x, y), a): n for x, y, a, n in d["essais"]}
-        carte.position = depart  # la sauvegarde rechargée ramène au point de départ
+            carte.position = tuple(d.get("position", (0, 0)))
+        if depart is not None:
+            carte.position = tuple(depart)  # une nouvelle partie peut repartir de zéro
         return carte
