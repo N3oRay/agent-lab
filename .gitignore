@@ -3,6 +3,13 @@ __pycache__/
 brouillons/
 outils/
 propositions/
+data/captures/parler*
+data/captures/observer_centre*
+data/captures/observer_bas_*
+data/captures/observer*
+data/captures/arme*
+data/captures/decision*
+data/captures/dialogue*
 .venv/
 .pytest_cache/
 *.gguf

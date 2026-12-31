@@ -1,0 +1,11 @@
+{
+  "objectif_actif": "exploration",
+  "echecs": {
+    "exploration": 0
+  },
+  "objectifs_suspendus": {},
+  "pannes_techniques": {
+    "exploration": 0
+  },
+  "dernier_changement": "exploration suspendu après 3 échecs"
+}

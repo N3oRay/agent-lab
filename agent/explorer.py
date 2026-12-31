@@ -147,6 +147,8 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         if i % 5 == 0:  # repère absolu, pour contrôler la dérive de l'estimation
             print(f"    minicarte : {minicarte()}")
 
+    if faits == 0 and pannes > 0 and raison == "limite de pas atteinte":
+        raison = "curseur non positionné"
     print(f"{len(carte.visites)} cases visitées (@ = position)\n{carte.dessin()}")
     return {"atteint": raison == "objectif atteint", "raison": raison,
             "cases_nouvelles": nouvelles, "pas": faits}

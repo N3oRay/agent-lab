@@ -293,3 +293,20 @@ Il cherche à construire un agent capable de :
 **Une action n'est pas une réussite. Une réussite doit être observée et vérifiée.**
 
 C'est sur ce principe que repose le développement d'Agent-Lab.
+
+### Stratégie Fallout (`agent.strategie`)
+
+Le module `agent.strategie` applique des règles Python déterministes à la boucle
+`jouer_agent.py` :
+
+- trois échecs consécutifs de progression suspendent l'objectif concerné ;
+- le repli en mode exploration consiste à explorer une autre zone, en laissant
+  `agent.orientation` et la carte privilégier les directions moins visitées ;
+- les pannes techniques (curseur absent, mesure visuelle non fiable) sont
+  comptabilisées séparément et ne consomment pas le seuil d'échecs de l'objectif ;
+- une progression confirmée remet le compteur de l'objectif à zéro ;
+- l'état est conservé dans `data/strategie.json` entre les lancements.
+
+Le modèle continue à proposer les actions ordinaires. En revanche, lorsqu'un
+objectif est suspendu, la règle Python impose le repli vers une autre zone en
+mode exploration.

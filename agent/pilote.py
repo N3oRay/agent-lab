@@ -85,7 +85,9 @@ def _executer(choix: decision.Decision, titre: str, ident: str, zone: dict,
     if choix.action == "explore":
         from . import explorer
         bilan = explorer.explorer(pas=1, titre=titre, objectif=1)
-        return {"succes": True, "details": bilan}
+        panne = "curseur" in bilan.get("raison", "") or "mesure visuelle" in bilan.get("raison", "")
+        return {"succes": not panne, "panne_technique": panne, "details": bilan,
+                **({"erreur": bilan.get("raison", "Panne technique")} if panne else {})}
 
     if choix.action == "move":
         cle = DESTINATIONS.get(choix.destination.strip().lower())
@@ -124,10 +126,13 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
     ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
     historique: list[dict] = []
+    from .strategie import Strategie
+    strategie = Strategie()
 
     for numero in range(1, maximum + 1):
         contexte, zone = _contexte(titre, ident, historique)
         mode_jeu = contexte["jeu"]["mode"]
+        contexte["strategie"] = strategie.contexte()
         actions = _actions(mode_jeu)
         try:
             choix = decision.decider(contexte, url=url, actions_disponibles=actions)
@@ -135,7 +140,9 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
             print(f"[ARRÊT] Arbitrage impossible : {erreur}", flush=True)
             break
 
+        choix = strategie.choisir(choix, mode_jeu)
         resultat = _executer(choix, titre, ident, zone, url)
+        resultat["strategie"] = strategie.noter(choix, resultat)
         entree = {
             "cycle": numero, "action": choix.action, "objectif": choix.objectif,
             "raison": choix.raison, "ton": choix.ton, "resultat": resultat,
