@@ -13,6 +13,7 @@ from .perception import mode, normaliser, percevoir
 
 PERSONNAGE = (320, 190)  # après la touche Début
 CASE = 20
+MARGE = 30  # un survol près d'un bord ferait défiler la vue
 
 
 def candidats(image, nombre: int = 8, seuil: float = 0.12) -> list[tuple[int, int]]:
@@ -30,7 +31,8 @@ def candidats(image, nombre: int = 8, seuil: float = 0.12) -> list[tuple[int, in
             x, y = i * CASE + CASE // 2, j * CASE + CASE // 2
             part = parts.getpixel((i, j)) / 255
             au_personnage = abs(x - PERSONNAGE[0]) < 30 and -60 < y - PERSONNAGE[1] < 25
-            if part >= seuil and not au_personnage:
+            au_bord = not (MARGE <= x < 640 - MARGE and MARGE <= y)
+            if part >= seuil and not au_personnage and not au_bord:
                 notes.append((part, x, y))
 
     points = []
@@ -63,31 +65,35 @@ def examiner(titre: str = "FALLOUT", nombre: int = 8) -> list[str]:
         print(f"Mode {mode(image)} : rien à examiner.")
         return []
 
-    # La position de départ se lit sur l'hexagone rouge (mode déplacement).
-    position = controle.curseur(image)
-    if position is None:
-        controle.clic_droit()
-        position = controle.curseur(Image.open(capture()))
-    if position is None:
-        print("Curseur introuvable : arrêt.")
-        return []
+    def observer():
+        return controle.curseur(Image.open(capture()))
 
-    verifier()
-    controle.clic_droit()  # mode flèche : le survol décrit les objets
+    def deplacer(dx, dy):
+        verifier()
+        controle.xdotool("mousemove_relative", "--", str(dx), str(dy))
+        time.sleep(0.4)
+
     notes = []
-    try:
-        for x, y in candidats(image, nombre):
-            verifier()
-            controle.xdotool("mousemove_relative", "--",
-                             str(x - position[0]), str(y - position[1]))
-            position = (x, y)
+    for n, (x, y) in enumerate(candidats(image, nombre), 1):
+        # Viser avec l'hexagone rouge : sa position se voit, donc se corrige.
+        ok, vu = controle.placer((x, y), observer, deplacer,
+                                 controle.GAIN_SOURIS, controle.clic_droit)
+        if not ok:
+            print(f"{n}. ({x},{y}) non atteint (curseur vu en {vu})")
+            continue
+        verifier()
+        controle.clic_droit()  # flèche : le survol décrit l'objet
+        try:
             time.sleep(2)
-            for ligne in noter_messages(percevoir(str(capture()))["messages"]):
-                notes.append(ligne)
-                print(f"({x},{y}) noté : {ligne[2:]}")
-    finally:
-        if controle.xdotool("getactivewindow") == ident:
-            controle.clic_droit()  # retour au mode déplacement
+            vue = capture()
+            Image.open(vue).save(vue.with_name(f"observer_{n}.png"))
+            neuves = noter_messages(percevoir(str(vue))["messages"])
+        finally:
+            if controle.xdotool("getactivewindow") == ident:
+                controle.clic_droit()  # retour à l'hexagone
+        notes += neuves
+        lu = ", ".join(l[2:] for l in neuves) or "rien de nouveau"
+        print(f"{n}. ({x},{y}) {lu}")
     return notes
 
 
