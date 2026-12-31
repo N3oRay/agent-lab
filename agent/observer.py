@@ -14,6 +14,9 @@ from .perception import mode, normaliser, percevoir
 
 PERSONNAGE = (320, 190)  # après la touche Début
 CASE = 20
+# Vues examinées : la touche fléchée qui fait défiler depuis la vue centrée.
+VUES = {"centre": None, "bas": "Down", "haut": "Up", "gauche": "Left", "droite": "Right"}
+CRANS = 8  # appuis par vue
 MARGE = 30  # un survol près d'un bord ferait défiler la vue
 
 
@@ -49,7 +52,8 @@ def candidats(image, nombre: int = 10, rare: float = 0.02,
     return points
 
 
-def examiner(titre: str = "FALLOUT", nombre: int = 10) -> list[str]:
+def examiner(titre: str = "FALLOUT", nombre: int = 10,
+             vues: tuple = ("centre", "bas")) -> list[str]:
     ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
 
@@ -62,13 +66,16 @@ def examiner(titre: str = "FALLOUT", nombre: int = 10) -> list[str]:
         _, zone = controle.trouver_fenetre(titre)
         return controle.capturer(zone, "observer")
 
-    verifier()
-    sauvegarde.appuyer("Home")
-    time.sleep(1)
-    image = normaliser(Image.open(capture()))
-    if mode(image) != "exploration":
-        print(f"Mode {mode(image)} : rien à examiner.")
-        return []
+    def cadrer(vue):
+        """Recentre sur le personnage, puis défile vers la vue voulue."""
+        verifier()
+        sauvegarde.appuyer("Home")
+        time.sleep(0.5)
+        for _ in range(CRANS if VUES[vue] else 0):
+            verifier()
+            sauvegarde.appuyer(VUES[vue])
+            time.sleep(0.1)
+        time.sleep(0.5)
 
     def observer():
         return controle.curseur(Image.open(capture()))
@@ -79,26 +86,38 @@ def examiner(titre: str = "FALLOUT", nombre: int = 10) -> list[str]:
         time.sleep(0.4)
 
     notes = []
-    for n, (x, y) in enumerate(candidats(image, nombre), 1):
-        # Viser avec l'hexagone rouge : sa position se voit, donc se corrige.
-        ok, vu = controle.placer((x, y), observer, deplacer,
-                                 controle.GAIN_SOURIS, controle.clic_droit)
-        if not ok:
-            print(f"{n}. ({x},{y}) non atteint (curseur vu en {vu})")
-            continue
-        verifier()
-        controle.clic_droit()  # flèche : le survol décrit l'objet
-        try:
-            time.sleep(2)
-            vue = capture()
-            Image.open(vue).save(vue.with_name(f"observer_{n}.png"))
-            neuves = noter_messages(percevoir(str(vue))["messages"])
-        finally:
-            if controle.xdotool("getactivewindow") == ident:
-                controle.clic_droit()  # retour à l'hexagone
-        notes += neuves
-        lu = ", ".join(l[2:] for l in neuves) or "rien de nouveau"
-        print(f"{n}. ({x},{y}) {lu}")
+    try:
+        for vue in vues:
+            cadrer(vue)
+            image = normaliser(Image.open(capture()))
+            if mode(image) != "exploration":
+                print(f"Mode {mode(image)} : rien à examiner.")
+                break
+            print(f"Vue : {vue}")
+            for n, (x, y) in enumerate(candidats(image, nombre), 1):
+                # Viser avec l'hexagone rouge : sa position se voit, donc se corrige.
+                ok, vu = controle.placer((x, y), observer, deplacer,
+                                         controle.GAIN_SOURIS, controle.clic_droit)
+                if not ok:
+                    print(f"{n}. ({x},{y}) non atteint (curseur vu en {vu})")
+                    continue
+                cadrer(vue)  # la visée a pu faire défiler la vue
+                verifier()
+                controle.clic_droit()  # flèche : le survol décrit l'objet
+                try:
+                    time.sleep(2)
+                    fichier = capture()
+                    Image.open(fichier).save(fichier.with_name(f"observer_{vue}_{n}.png"))
+                    neuves = noter_messages(percevoir(str(fichier))["messages"])
+                finally:
+                    if controle.xdotool("getactivewindow") == ident:
+                        controle.clic_droit()  # retour à l'hexagone
+                notes += neuves
+                lu = ", ".join(l[2:] for l in neuves) or "rien de nouveau"
+                print(f"{n}. ({x},{y}) {lu}")
+    finally:
+        if controle.xdotool("getactivewindow") == ident:
+            sauvegarde.appuyer("Home")
     return notes
 
 
@@ -106,8 +125,9 @@ def main():
     p = argparse.ArgumentParser(prog="agent.observer")
     p.add_argument("--nombre", type=int, default=10)
     p.add_argument("--titre", default="FALLOUT")
+    p.add_argument("--vues", nargs="+", choices=list(VUES), default=["centre", "bas"])
     a = p.parse_args()
-    notes = examiner(a.titre, a.nombre)
+    notes = examiner(a.titre, a.nombre, a.vues)
     print(f"{len(notes)} nouvelle(s) note(s) ; journal : {JOURNAL}")
 
 

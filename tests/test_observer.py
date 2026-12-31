@@ -18,7 +18,7 @@ def test_repere_un_objet_sur_le_sol():
 
 def test_chaque_point_est_vise_puis_survole_en_mode_fleche(tmp_path):
     Image.new("RGB", (640, 480)).save(tmp_path / "observer.png")
-    fleche, vises = [False], []
+    fleche, vises, touches = [False], [], []
 
     def placer(cible, *_):
         assert not fleche[0]  # on ne vise qu'avec l'hexagone
@@ -32,7 +32,7 @@ def test_chaque_point_est_vise_puis_survole_en_mode_fleche(tmp_path):
         (observer.controle, "capturer", lambda z, n: tmp_path / "observer.png"),
         (observer.controle, "placer", placer),
         (observer.controle, "clic_droit", lambda: fleche.__setitem__(0, not fleche[0])),
-        (observer.sauvegarde, "appuyer", lambda t: None),
+        (observer.sauvegarde, "appuyer", touches.append),
         (observer.time, "sleep", lambda s: None),
         (observer, "normaliser", lambda i: i),
         (observer, "mode", lambda i: "exploration"),
@@ -45,4 +45,5 @@ def test_chaque_point_est_vise_puis_survole_en_mode_fleche(tmp_path):
             pile.enter_context(patch.object(cible, nom, valeur))
         observer.examiner()
 
-    assert vises == [(100, 100), (300, 250)] and fleche == [False]
+    assert vises == [(100, 100), (300, 250)] * 2 and fleche == [False]
+    assert "Down" in touches and touches[-1] == "Home"
