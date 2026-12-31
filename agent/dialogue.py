@@ -154,8 +154,58 @@ def choisir(url: str, replique: str, reponses: list[str], passe: list) -> int:
         print("Tons jugés :", ", ".join(f"{i}={t}" for i, t in enumerate(tons, 1)))
         if rang[n - 1] > min(rang):
             n = rang.index(min(rang)) + 1
+        print(f"Ton retenu pour la réponse {n} : {tons[n - 1]}")
     return n
 
+
+
+def converser(url: str = "http://127.0.0.1:8090", titre: str = "FALLOUT",
+              maximum: int = 10) -> int:
+    """Fait progresser automatiquement le dialogue déjà ouvert."""
+    ident, _ = controle.trouver_fenetre(titre)
+    passe = []
+    reponses_faites = 0
+    for _ in range(maximum):
+        controle.activer(ident)
+        _, zone = controle.trouver_fenetre(titre)
+        chemin = controle.capturer(zone, "dialogue")
+        if mode(normaliser(Image.open(chemin))) != "dialogue":
+            print("Pas de dialogue à l'écran.")
+            break
+        replique, reponses = lire(chemin)
+        if not reponses or len(reponses) > 9:
+            print(f"Réponses illisibles : voir {chemin}")
+            break
+        print(f"\\n« {replique} »")
+        for n, r in enumerate(reponses, 1):
+            print(f"  {n}. {r}")
+        try:
+            n = choisir(url, replique, reponses, passe)
+        except (OSError, ValueError, KeyError) as erreur:
+            print(f"Modèle indisponible ({erreur}) : dialogue interrompu.")
+            break
+        if passe and passe[-1] == (replique, reponses[n - 1]):
+            print("Le dialogue n'avance pas : arrêt.")
+            break
+        if controle.xdotool("getactivewindow") != ident:
+            print("Le jeu n'est plus au premier plan : arrêt.")
+            break
+
+        def capturer():
+            _, zone = controle.trouver_fenetre(titre)
+            return controle.capturer(zone, "dialogue")
+
+        if not cliquer(n, ident, capturer):
+            print(f"Réponse {n} non surlignée, aucun clic : voir data/captures/dialogue.png")
+            break
+        passe.append((replique, reponses[n - 1]))
+        JOURNAL.parent.mkdir(parents=True, exist_ok=True)
+        with JOURNAL.open("a", encoding="utf-8") as f:
+            f.write(f"- Dialogue : « {replique} » -> {reponses[n - 1]}\\n")
+        print(f"Répondu : {n}")
+        reponses_faites += 1
+        time.sleep(2)
+    return reponses_faites
 
 def main():
     p = argparse.ArgumentParser(prog="agent.dialogue")
