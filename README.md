@@ -136,6 +136,13 @@ python -m agent.jouer --pas 8
 
 # Faire évoluer les stratégies
 python -m agent.evoluer --generations 3 --pas 8
+
+# Faire avancer les dialogues et ranger arme
+python -m agent.arme                                        # range l'arme
+python -m agent.parler Katrina && python -m agent.dialogue  # serveur lancé
+python -m agent.dialogue
+python -m agent.dialogue --auto
+
 ```
 
 Certaines commandes historiques peuvent nécessiter une configuration ou un environnement spécifique.
