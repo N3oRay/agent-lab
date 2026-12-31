@@ -6,6 +6,7 @@ pytest.importorskip("mss")
 from PIL import Image
 
 from agent import arme, parler
+from agent.fleche import POINTS, fleche_vue
 
 
 def _ecran(vide: bool):
@@ -45,8 +46,43 @@ def test_range_l_arme_avec_une_seule_bascule(tmp_path):
     assert touches == ["b"]
 
 
-def test_detecte_l_icone_pres_de_la_fleche():
-    avant, apres = _ecran(False), _ecran(False)
-    assert not parler.icone_apparue(avant, apres, (200, 200))
-    apres.paste((150, 120, 90), (230, 200, 270, 240))
-    assert parler.icone_apparue(avant, apres, (200, 200))
+
+def test_clique_des_que_le_dernier_message_nomme_la_personne(tmp_path):
+    image = _ecran(True)
+    image.save(tmp_path / "parler.png")
+    gestes = []
+    modes = iter(["dialogue"])
+
+    def xdotool(*a):
+        gestes.append(a[0])
+        return "1"
+
+    remplacements = [
+        (parler.arme, "ranger", lambda t: True),
+        (parler.controle, "trouver_fenetre", lambda t: ("1", {})),
+        (parler.controle, "xdotool", xdotool),
+        (parler.controle, "capturer", lambda z, n: tmp_path / "parler.png"),
+        (parler, "fleche_vue", lambda i, x, y: True),
+        (parler.controle, "poser", lambda i, x, y: None),
+        (parler.controle, "clic_droit", lambda: None),
+        (parler.sauvegarde, "appuyer", lambda t: None),
+        (parler.time, "sleep", lambda s: None),
+        (parler, "normaliser", lambda i: image),
+        (parler, "points", lambda i, n: [(100, 100)]),
+        (parler, "percevoir", lambda c: {"messages": "You see Katrina."}),
+        (parler, "mode", lambda i: next(modes)),
+    ]
+    with ExitStack() as pile:
+        for cible, nom, valeur in remplacements:
+            pile.enter_context(patch.object(cible, nom, valeur))
+        assert parler.parler("Katrina")
+    assert gestes.count("mousedown") == 1
+
+
+def test_reconnait_la_fleche_a_sa_place():
+    image = Image.new("RGB", (640, 480), (110, 90, 70))
+    assert not fleche_vue(image, 200, 200)
+    for y, x in POINTS:
+        image.putpixel((200 + int(x), 200 + int(y)), (180, 160, 40))
+    assert fleche_vue(image, 202, 198)
+    assert not fleche_vue(image, 260, 200)

@@ -2,20 +2,25 @@
 import argparse
 import time
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from . import arme, controle, sauvegarde
 from .explorer import phrases
+from .fleche import fleche_vue
 from .observer import candidats
 from .perception import mode, normaliser, percevoir
+from .silhouettes import silhouettes
 
 
-def icone_apparue(avant, apres, point) -> bool:
-    """Une icône surgit à droite de la flèche quand elle reste sur un objet."""
-    x, y = point
-    boite = (x + 5, y - 15, x + 80, y + 55)
-    ecart = ImageChops.difference(avant.crop(boite), apres.crop(boite)).convert("L")
-    return sum(ecart.histogram()[30:]) / (75 * 70) > 0.12
+def points(image, nombre: int) -> list[tuple[int, int]]:
+    """Les formes debout d'abord, puis les autres points remarquables."""
+    trouves = silhouettes(image)
+    for x, y in candidats(image, nombre):
+        if all(abs(x - a) > 25 or abs(y - b) > 35 for a, b in trouves):
+            trouves.append((x, y))
+    # Le personnage du joueur est au centre après la touche Début.
+    return [(x, y) for x, y in trouves
+            if not (abs(x - 320) < 18 and -50 < y - 190 < 25)][:nombre]
 
 
 def parler(nom: str, titre: str = "FALLOUT", nombre: int = 14) -> bool:
@@ -35,53 +40,50 @@ def parler(nom: str, titre: str = "FALLOUT", nombre: int = 14) -> bool:
     def voir():
         return normaliser(Image.open(capture()))
 
-    def deplacer(dx, dy):
-        verifier()
-        controle.xdotool("mousemove_relative", "--", str(dx), str(dy))
-        time.sleep(0.4)
-
     def recentrer():
         verifier()
         sauvegarde.appuyer("Home")
         time.sleep(1)
 
-    recentrer()
-    # Les plus proches d'abord : on aborde en général son voisin.
-    proches = sorted(candidats(voir(), nombre),
-                     key=lambda c: (c[0] - 320) ** 2 + (c[1] - 190) ** 2)
-    for x, y in proches:
-        ok, _ = controle.placer((x, y), lambda: controle.curseur(Image.open(capture())),
-                                deplacer, controle.GAIN_SOURIS, controle.clic_droit)
-        if not ok:
-            continue
-        recentrer()
-        controle.clic_droit()  # flèche
-        aborde = False
-        try:
-            avant = voir()
-            time.sleep(2)
-            fichier = capture()
-            messages = phrases(percevoir(str(fichier))["messages"])
-            # Deux preuves : la flèche est sur un objet, et le dernier message le nomme.
-            if (messages and nom.lower() in messages[-1].lower()
-                    and icone_apparue(avant, normaliser(Image.open(fichier)), (x, y))):
-                print(f"{nom} trouvé en ({x},{y}) : clic.")
+    def montrer_fleche(x, y) -> bool:
+        """Passe en mode flèche si besoin, et le vérifie à l'écran."""
+        for essai in range(2):
+            if fleche_vue(voir(), x, y):
+                return True
+            if essai == 0:
                 verifier()
-                controle.xdotool("mousedown", "1")
-                time.sleep(0.1)
-                controle.xdotool("mouseup", "1")
-                aborde = True
-        finally:
-            if not aborde and controle.xdotool("getactivewindow") == ident:
-                controle.clic_droit()  # retour à l'hexagone
-        if aborde:
-            for _ in range(8):  # le personnage marche jusqu'à son interlocuteur
+                controle.clic_droit()
+        return False
+
+    recentrer()
+    for n, (x, y) in enumerate(points(voir(), nombre), 1):
+        controle.poser(ident, x, y)
+        recentrer()  # le passage par le coin a fait défiler la vue
+        for dx in (2, -2):  # un frémissement relance la description du jeu
+            verifier()
+            controle.xdotool("mousemove_relative", "--", str(dx), "0")
+        if not montrer_fleche(x, y):
+            # Sans flèche confirmée, un clic gauche ferait marcher le personnage.
+            print(f"{n}. ({x},{y}) flèche non reconnue : aucun clic.")
+            continue
+        time.sleep(2)  # le temps que le jeu décrive ce qui est sous la flèche
+        fichier = capture()
+        Image.open(fichier).save(fichier.with_name(f"parler_{n}.png"))
+        messages = phrases(percevoir(str(fichier))["messages"])
+        dernier = messages[-1] if messages else ""
+        print(f"{n}. ({x},{y}) dernier message : {dernier or 'aucun'}")
+        if nom.lower() in dernier.lower():
+            print("   clic gauche")
+            verifier()
+            controle.xdotool("mousedown", "1")
+            time.sleep(0.1)
+            controle.xdotool("mouseup", "1")
+            for _ in range(5):  # le personnage marche jusqu'à son interlocuteur
                 time.sleep(1.5)
                 if mode(voir()) == "dialogue":
                     print("Conversation ouverte.")
                     return True
-            print("Aucun dialogue après le clic.")
-            return False
+            print("   pas de dialogue, point suivant")
     print(f"{nom} introuvable autour du personnage.")
     return False
 

@@ -1,0 +1,74 @@
+python -m agent.parler Katrina && python -m agent.dialogue
+Déjà les mains vides.
+1. (240,164) dernier message : You see Katrina. She has a very pretty smile.
+   clic gauche
+Conversation ouverte.
+
+« Hello again. I hope you are doing well. Is there anything I -an help you with? »
+  1. Tell me more about yourself.
+  2. Please help me...
+  3. Thanks, maybe later.
+Tons jugés : 1=polite, 2=neutral, 3=neutral
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+
+« My hfe was very boring. I was raised in a Vault. I lved there for many years. Unfortunately, we were crowded and ife was very bad. There was a schism, and many people left, raking with them the best equipment. Still, some of us »
+  1. What should I do if I get hurt?
+  2. Whe... can I get some better equipment?
+  3. Tell me about this place.
+  4. Tell me about the rest of the world.
+  5. Where was this Vault of yours?
+  6. That's all for now, thanks.
+Tons jugés : 1=polite, 2=polite, 3=polite, 4=polite, 5=polite, 6=polite
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+
+« Well, if you can’t get to a doctor, you will need to heal yourself. Stimpaks are a common healing item. Use them on yourself to heal minor wounds. First Aid is a slower method, out it is always available. For major wounds, lke a broken »
+  1. Whe-:~ can I get some better equipment?
+  2. Tell... about this place.
+  3. Tell me about the rest of the world.
+  4. Where was this Vault of yours?
+  5. That's all for now, thanks.
+Tons jugés : 1=polite, 2=polite, 3=polite, 4=polite, 5=polite
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+
+« You will have to do lke we do. Scavenge it, or trade for it. And if you are attacked, your foes might provide 2>quipment, if you live long enough to loot them. We are a »eaceful community, so we mostly barter or trade for the »
+  1. Tell 2 more about bartering.
+  2. Tell... about this place.
+  3. Tell me about the rest of the world.
+  4. Where was this Vault of yours?
+  5. That's all for now, thanks.
+Tons jugés : 1=polite, 2=polite, 3=polite, 4=polite, 5=polite
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+
+« Bartering is the exchange of goods. You give me some tems, and / give you items in trade. Since you initiated the varter, I will let you pick and choose what you want. But the deal must be one that I think I will hke, so you will »
+  1. Tell ~2 about this place.
+  2. Tell «. about the rest of the world.
+  3. Where was this Vault of yours?
+  4. That's all for now, thanks.
+Tons jugés : 1=polite, 2=polite, 3=polite, 4=polite
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+
+« You are standing in Shady Sands. We are but a small town na large world. We just want to be left alone. Besides some mutated animals and other creatures of the desert, mnly the Raiders give us trouble. Aradesh is our leader. He »
+  1. Tell ~2 about the rest of the world.
+  2. Whe.. was this Vault of yours?
+  3. That's all for now, thanks.
+Tons jugés : 1=polite, 2=polite, 3=polite
+Entrée = réponse 2, un autre numéro, ou q : 2
+Répondu : 2
+
+« It was Vault—15. It is due east of here. We tried to make contact with some other Vaults, but we always failed. I think it was the raiders who attacked my fellow dwellers. 3e careful! »
+  1. Tell me about the rest of the world.
+  2. That's all for now, thanks.
+Tons jugés : 1=polite, 2=neutral
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+
+« I know very Iittle of the outside world. I escaped from a Yault when it was attacked. Unfortunately, I was very wert and do not remember much of what happened. But Jharma was watching over me, and I was found by the »
+  1. That" all for now, thanks.
+Entrée = réponse 1, un autre numéro, ou q : 1
+Répondu : 1
+Pas de dialogue à l'écran.
