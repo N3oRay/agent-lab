@@ -1,4 +1,2 @@
-- You see: Wall.
 - You see: Doorway.
-- You see: Weather Vane.
-- You see Seth, leader of the guards of Shady Sands.
+- You see: Wall.
