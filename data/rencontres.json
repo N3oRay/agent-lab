@@ -1,0 +1,20 @@
+{
+  "Katrina": {
+    "parle": true,
+    "essais": 1,
+    "vu_en": [
+      16,
+      -156
+    ],
+    "direction": "ouest"
+  },
+  "Seth": {
+    "parle": true,
+    "essais": 1,
+    "vu_en": [
+      48,
+      -84
+    ],
+    "direction": "nord"
+  }
+}

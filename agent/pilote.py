@@ -64,8 +64,16 @@ def _actions(mode_jeu: str) -> list[str]:
 DECOR = ("wall", "scrub", "tire", "weather vane", "yourself")
 
 
+from .observation_filtre import filtrer_observations
+
+
 def _nouveautes(notes: list[str]) -> list[str]:
-    return [n for n in notes if not any(mot in n.lower() for mot in DECOR)]
+    propres = filtrer_observations(notes)
+
+    return [
+        n for n in propres
+        if not any(mot in n.lower() for mot in DECOR)
+    ]
 
 
 def _selon_observation(actions: list[str], mode_jeu: str, nouveautes: list[str]) -> list[str]:
