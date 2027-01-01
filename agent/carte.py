@@ -37,7 +37,7 @@ class Carte:
     def case(p) -> tuple[int, int]:
         return (round(p[0] / CASE), round(p[1] / CASE))
 
-    def choisir(self, cibles: dict, cap: str | None = None) -> str:
+    def choisir(self, cibles: dict, cap: str | None = None, eviter=()) -> str:
         """Évite les blocages connus, puis préfère la case la moins visitée."""
         ici = self.case(self.position)
 
@@ -49,7 +49,8 @@ class Carte:
                 dx, dy = cx - CENTRE[0], cy - CENTRE[1]
                 accord = (dx * CAPS[cap][0] + dy * CAPS[cap][1]) / (dx * dx + dy * dy) ** 0.5
                 visites -= 2 * accord
-            return (self.essais.get((ici, action), 0), visites)
+            # Un mur vu sur la carte du jeu passe après les autres directions.
+            return (self.essais.get((ici, action), 0), action in eviter, visites)
 
         return min(cibles, key=cout)
 

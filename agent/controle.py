@@ -187,52 +187,15 @@ def type_curseur(image) -> str:
     largeur = droite - gauche
     hauteur = bas - haut
 
-    # Les diagonales de la croix sont recherchées dans la partie
-    # intérieure de l'hexagone, sans examiner son contour rouge.
-    def pixel_sombre(x, y):
-        r, g, b = zone.getpixel((x, y))
-        return max(r, g, b) < 85
-
-    def diagonale_presente(inverse=False):
-        points_sombres = 0
-
-        for t in (0.25, 0.35, 0.45, 0.55, 0.65, 0.75):
-            x = round(gauche + largeur * t)
-            if inverse:
-                y = round(bas - hauteur * t)
-            else:
-                y = round(haut + hauteur * t)
-
-            # Petite tolérance pour l'épaisseur de la croix.
-            trouve = any(
-                pixel_sombre(px, py)
-                for px in range(max(gauche, x - 1), min(droite, x + 2))
-                for py in range(max(haut, y - 1), min(bas, y + 2))
-            )
-
-            if trouve:
-                points_sombres += 1
-
-        return points_sombres
-
-    centre_x = (gauche + droite) // 2
-    centre_y = (haut + bas) // 2
-
-    centre_sombre = any(
-        pixel_sombre(x, y)
-        for x in range(centre_x - 1, centre_x + 2)
-        for y in range(centre_y - 1, centre_y + 2)
-    )
-
-    diagonale_1 = diagonale_presente()
-    diagonale_2 = diagonale_presente(inverse=True)
-
-    # La croix doit être visible sur les deux diagonales et au centre.
-    if diagonale_1 >= 4 and diagonale_2 >= 4 and centre_sombre:
-        return "inaccessible"
-
-    return "accessible"
-
+    # La case interdite porte une petite croix ROUGE au centre. (Chercher des
+    # pixels sombres voyait une croix sur tout le sol noir des grottes.)
+    if hauteur < 10:  # hexagone masqué en partie : son contour passe au centre
+        return "accessible"
+    cx, cy = (gauche + droite) // 2, (haut + bas) // 2
+    coeur = [zone.getpixel((x, y))
+             for x in range(cx - 3, cx + 4) for y in range(cy - 3, cy + 4)]
+    rouges = sum(r > 140 and g < 50 and b < 50 for r, g, b in coeur)
+    return "inaccessible" if rouges / len(coeur) >= 0.3 else "accessible"
 
 
 def viser(cible, observer, deplacer, echelle, essais: int = 12,

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import controle, sauvegarde
+from . import carte_jeu, controle, sauvegarde
 from .carte import decalage
 from .orientation import Orientation
 from .infos import point_rouge
@@ -77,11 +77,13 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         verifier()
         sauvegarde.appuyer("Tab")
         time.sleep(1.5)
-        point = point_rouge(voir()[1])
+        image = voir()[1]
+        if mode(image) != "carte":
+            return None, None
         verifier()
         sauvegarde.appuyer("Tab")
         time.sleep(1)
-        return point
+        return point_rouge(image), carte_jeu.murs(image)
 
     def quitter_combat() -> bool:
         """Entrée met fin au combat, sauf si des ennemis sont proches."""
@@ -106,7 +108,14 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         if mode(avant) != "exploration":
             raison = f"mode {mode(avant)} non géré"
             break
-        action = orientation.choisir_exploration(CIBLES, cap)
+        point, masque = minicarte()  # la carte du jeu d'abord
+        matrice = carte_jeu.transformation(carte_jeu.charger())
+        murees = set()
+        if point and matrice is not None:
+            murees = carte_jeu.directions_murees(masque, point, CIBLES, matrice)
+        print(f"    carte : point {point}, directions murées : "
+              f"{', '.join(sorted(murees)) or ('aucune' if matrice is not None else 'étalonnage en cours')}")
+        action = orientation.choisir_exploration(CIBLES, cap, murees)
         verifier()
         clic = agir(action, ident, zone)
         # Un curseur introuvable est une panne, pas un obstacle.
@@ -138,14 +147,17 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
               f"netteté {mesure.nettete:.0f}, position={mesure.position}"
               f"{', case nouvelle' if neuve else ''}")
         orientation.enregistrer(FICHIER)
+        if point and (abs(mesure.dx) >= 12 or abs(mesure.dy) >= 12):
+            nouveau, _ = minicarte()
+            if nouveau:  # le décor glisse à l'opposé de la marche
+                carte_jeu.apprendre((-mesure.dx, -mesure.dy),
+                                    (nouveau[0] - point[0], nouveau[1] - point[1]))
         faits, nouvelles = i, nouvelles + neuve
         for ligne in noter_messages(percevoir(str(controle.DOSSIER / "explorer.png"))["messages"]):
             print(f"    noté : {ligne[2:]}")
         if objectif and nouvelles >= objectif:
             raison = "objectif atteint"
             break
-        if i % 5 == 0:  # repère absolu, pour contrôler la dérive de l'estimation
-            print(f"    minicarte : {minicarte()}")
 
     if faits == 0 and pannes > 0 and raison == "limite de pas atteinte":
         raison = "curseur non positionné"

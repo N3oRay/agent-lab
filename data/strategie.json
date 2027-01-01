@@ -1,13 +1,15 @@
 {
-  "objectif_actif": "parler a seth",
+  "objectif_actif": "cave rat",
   "echecs": {
-    "parler a katrina": 0,
-    "parler a seth": 0
+    "exploration": 3,
+    "cave rat": 0
   },
-  "objectifs_suspendus": {},
+  "objectifs_suspendus": {
+    "exploration": 3
+  },
   "pannes_techniques": {
-    "parler a katrina": 0,
-    "parler a seth": 0
+    "exploration": 0,
+    "cave rat": 0
   },
-  "dernier_changement": ""
+  "dernier_changement": "exploration suspendu après 3 échecs"
 }

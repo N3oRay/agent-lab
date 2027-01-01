@@ -10,11 +10,13 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 from . import controle, llm
+from .fleche import fleche_vue
 from .perception import cadre, mode, normaliser
 
 RACINE = Path(__file__).resolve().parent.parent
 
 # Points cliqués dans le décor (repère 640x480).
+CENTRE = (320, 190)  # le personnage, après la touche Début
 CIBLES = {
     "cliquer_haut": (320, 110),
     "cliquer_bas": (320, 270),
@@ -120,6 +122,49 @@ def recentrer(ident: str):
     time.sleep(1)
 
 
+def viser_eclaire(cible, ident: str, zone: dict) -> bool:
+    """Repli quand l'hexagone a disparu (sol noir) ou que la case est refusée.
+
+    La souris est posée au pixel près, sur la cible puis à mi-chemin, là où le
+    sol est éclairé. On ne change de mode que si la flèche est réellement vue.
+    Laisse dans curseur.png la dernière vue montrant l'hexagone : explorer
+    note alors la direction comme bloquée au lieu de signaler une panne.
+    """
+    def voir():
+        chemin = controle.capturer(zone, "curseur")
+        with Image.open(chemin) as brut:
+            return brut.copy(), normaliser(brut), chemin
+
+    hexagone = None
+    for part in (1.0, 0.55):
+        point = tuple(round(c + part * (b - c)) for c, b in zip(CENTRE, cible))
+        controle.poser(ident, *point)
+        recentrer(ident)  # le passage par le coin a fait défiler la vue
+        for dx in (2, -2):
+            controle.xdotool("mousemove_relative", "--", str(dx), "0")
+        time.sleep(0.4)
+        brut, image, chemin = voir()
+        if fleche_vue(image, *point):
+            controle.clic_droit()
+            brut, image, chemin = voir()
+        vu = controle.curseur(brut)
+        if vu is None:
+            continue
+        hexagone = brut
+        proche = max(abs(point[0] - vu[0]), abs(point[1] - vu[1])) <= controle.TOLERANCE_CURSEUR
+        if proche and controle.type_curseur(brut) == "accessible":
+            if controle.xdotool("getactivewindow") != ident:
+                raise RuntimeError("Fallout n'est plus actif.")
+            print(f"[CLIC] repli : position={vu}, cible={point}", flush=True)
+            controle.xdotool("mousedown", "1")
+            time.sleep(0.1)
+            controle.xdotool("mouseup", "1")
+            return True
+    if hexagone:
+        hexagone.save(controle.DOSSIER / "curseur.png")
+    return False
+
+
 def agir(action: str, ident: str, zone: dict) -> bool:
     """Exécute une action.
 
@@ -191,69 +236,24 @@ def agir(action: str, ident: str, zone: dict) -> bool:
 
     echelle = controle.GAIN_SOURIS
 
-    ok, vu = controle.placer(
-        cible,
-        observer,
-        deplacer,
-        echelle,
-        controle.clic_droit,
-    )
+    ok, vu = controle.viser(cible, observer, deplacer, echelle)
 
     print(
         f"[POSITIONNEMENT] ok={ok} position={vu} cible={cible}",
         flush=True,
     )
 
-    if not ok:
-        print(
-            f"[REFUS] curseur non positionné : "
-            f"position={vu}, cible={cible}",
-            flush=True,
-        )
-        return False
-
-    # Capture unique pour vérifier à la fois la position et le type
-    # du curseur sur la même image.
     image_curseur = Image.open(
         controle.capturer(zone, "curseur")
     ).copy()
-
     vu = controle.curseur(image_curseur)
     etat = controle.type_curseur(image_curseur)
+    print(f"[VALIDATION] position={vu} cible={cible} état={etat}", flush=True)
 
-    print(
-        f"[VALIDATION] position={vu} cible={cible} état={etat}",
-        flush=True,
-    )
-
-    if vu is None:
-        print(
-            "[REFUS] clic annulé : curseur non détecté.",
-            flush=True,
-        )
-        return False
-
-    dx = abs(cible[0] - vu[0])
-    dy = abs(cible[1] - vu[1])
-
-    if (
-        dx > controle.TOLERANCE_CURSEUR
-        or dy > controle.TOLERANCE_CURSEUR
-    ):
-        print(
-            f"[REFUS] clic annulé : curseur trop éloigné "
-            f"(position={vu}, cible={cible}).",
-            flush=True,
-        )
-        return False
-
-    if etat != "accessible":
-        print(
-            f"[REFUS] clic annulé : destination "
-            f"non validée (état={etat}).",
-            flush=True,
-        )
-        return False
+    if (not ok or vu is None or etat != "accessible"
+            or max(abs(cible[0] - vu[0]), abs(cible[1] - vu[1]))
+            > controle.TOLERANCE_CURSEUR):
+        return viser_eclaire(cible, ident, zone)
 
     if controle.xdotool("getactivewindow") != ident:
         raise RuntimeError("Fallout n'est plus actif.")

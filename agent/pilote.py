@@ -218,6 +218,9 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         print("[RÉSULTAT] " + json.dumps(resultat, ensure_ascii=False), flush=True)
         if not resultat.get("succes") and resultat.get("erreur"):
             print("[AVERTISSEMENT] " + resultat["erreur"], flush=True)
+        if resultat["strategie"].get("compteur", 0) >= 8:
+            print("[ARRÊT] Huit essais sans progrès : inutile d'insister.", flush=True)
+            break
         time.sleep(pause)
 
 

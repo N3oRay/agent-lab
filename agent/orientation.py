@@ -47,8 +47,8 @@ class Orientation:
         return cls(Carte.charger(chemin))
 
     def choisir_exploration(self, cibles: dict[str, tuple[int, int]],
-                            cap: str | None = None) -> str:
-        return self.carte.choisir(cibles, cap)
+                            cap: str | None = None, eviter=()) -> str:
+        return self.carte.choisir(cibles, cap, eviter)
 
     def actualiser(
         self,
