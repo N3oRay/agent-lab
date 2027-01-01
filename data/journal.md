@@ -11,3 +11,10 @@
 - You se eGame S
 - You se ~ eGame S
 - You see eGame Si
+- You see: Doorway.
+- You see: Razlio’s ihfe.
+- You see Razlo.
+- You see: Razlio’s Uhfe.
+- You see Razlio.
+- You see: Max Stone.
+- You see nothing out of the ordinary.
