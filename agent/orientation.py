@@ -58,6 +58,7 @@ class Orientation:
             self.carte,
             cibles,
             cap=cap,
+            eviter=eviter,
         )
 
         if action is not None:

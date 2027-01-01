@@ -143,17 +143,29 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
             raison = "clic refusé sans obstacle confirmé"
             break
 
-            continue
         # Une action réussie remet à zéro les pannes consécutives.
         pannes = 0
-        # Attendre la fin de la marche : deux images identiques de suite.
+
+        # Attendre la fin de la marche sans imposer 8 secondes.
         precedente = voir()[1]
-        for _ in range(8):
-            time.sleep(1)
+        stables = 0
+        debut = time.monotonic()
+
+        while time.monotonic() - debut < 2.5:
+            time.sleep(0.2)
             image = voir()[1]
-            if not a_change(precedente, image):
-                break
+
+            if a_change(precedente, image):
+                stables = 0
+            else:
+                stables += 1
+
             precedente = image
+
+            if stables >= 2:
+                break
+        # la fin de la marche : deux images identiques de suite.
+
         _, apres = centrer()
         if mode(apres) != "exploration":
             continue  # traité au début du pas suivant

@@ -7,6 +7,8 @@ import time
 import tomllib
 from pathlib import Path
 
+from .agents import doubleclick
+
 from PIL import Image, ImageChops
 
 from . import controle, llm
@@ -156,10 +158,9 @@ def viser_eclaire(cible, ident: str, zone: dict) -> bool:
             if controle.xdotool("getactivewindow") != ident:
                 raise RuntimeError("Fallout n'est plus actif.")
             print(f"[CLIC] repli : position={vu}, cible={point}", flush=True)
-            controle.xdotool("mousedown", "1")
-            time.sleep(0.1)
-            controle.xdotool("mouseup", "1")
-            return True
+            boite = cadre(brut)
+            return doubleclick.executer(point, ident, zone, boite)
+
     if hexagone:
         hexagone.save(controle.DOSSIER / "curseur.png")
     return False
@@ -276,7 +277,18 @@ def agir(action: str, ident: str, zone: dict) -> bool:
             abs(cible[1] - vu[1]),
         ) > controle.TOLERANCE_CURSEUR
     ):
-        return viser_eclaire(cible, ident, zone)
+        print(
+            "[REPLI] positionnement incertain : double-clic",
+            flush=True,
+        )
+    else:
+        print(
+            f"[CLIC] destination validée : position={vu}, cible={cible}",
+            flush=True,
+        )
+
+    print("[DOUBLECLICK] déplacement", flush=True)
+    return doubleclick.executer(cible, ident, zone, boite)
 
     if controle.xdotool("getactivewindow") != ident:
         raise RuntimeError("Fallout n'est plus actif.")
@@ -286,11 +298,8 @@ def agir(action: str, ident: str, zone: dict) -> bool:
         flush=True,
     )
 
-    controle.xdotool("mousedown", "1")
-    time.sleep(0.1)
-    controle.xdotool("mouseup", "1")
-
-    return True
+    print("[DOUBLECLICK] tentative de déplacement", flush=True)
+    return doubleclick.executer(cible, ident, zone, boite)
 
 
 def main():
@@ -358,11 +367,21 @@ def main():
 
         fait = agir(action, ident, zone)
 
-        time.sleep(3)
+        delai_max = 1.5
+        intervalle = 0.15
+        debut = time.monotonic()
 
-        apres = Image.open(
-            controle.capturer(zone, "apres")
-        ).copy()
+        apres = avant
+
+        while time.monotonic() - debut < delai_max:
+            time.sleep(intervalle)
+
+            apres = Image.open(
+                controle.capturer(zone, "apres")
+            ).copy()
+
+            if a_change(avant, apres):
+                break
 
         effet = fait and a_change(avant, apres)
 

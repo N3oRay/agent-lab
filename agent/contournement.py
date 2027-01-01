@@ -1,10 +1,8 @@
-
 """Planification de détours autour des obstacles connus."""
 from collections import deque
 
-from .carte import CAPS, CASE
+from .carte import CAPS
 
-# Les huit directions disponibles dans agent.jouer.
 DIRECTIONS = {
     "cliquer_haut": (0, -1),
     "cliquer_bas": (0, 1),
@@ -29,29 +27,23 @@ OPPOSES = {
 
 
 def bloquee(carte, case, action):
-    """Une liaison est bloquée après un déplacement fiable sans effet."""
+    """Vrai si cette liaison a été confirmée comme infranchissable."""
     return carte.essais.get((case, action), 0) >= 1
 
 
-def voisins(carte, case):
-    """Retourne les déplacements possibles depuis une case."""
-    x, y = case
+def liaison_bloquee(carte, case, action):
+    """Vérifie les deux sens d'une liaison."""
+    dx, dy = DIRECTIONS[action]
+    destination = (case[0] + dx, case[1] + dy)
 
-    for action, (dx, dy) in DIRECTIONS.items():
-        destination = (x + dx, y + dy)
-
-        if bloquee(carte, case, action):
-            continue
-
-        # Une liaison bloquée dans l'autre sens est également interdite.
-        if bloquee(carte, destination, OPPOSES[action]):
-            continue
-
-        yield destination, action
+    return (
+        bloquee(carte, case, action)
+        or bloquee(carte, destination, OPPOSES[action])
+    )
 
 
-def chemin(carte, depart, arrivee, limites):
-    """BFS : retourne les actions à effectuer pour rejoindre une case."""
+def chemin(carte, depart, arrivee, visitees, eviter=()):
+    """BFS limité aux cases déjà visitées. Renvoie None si inaccessible."""
     attente = deque([depart])
     precedent = {depart: None}
     action_vers = {}
@@ -62,14 +54,17 @@ def chemin(carte, depart, arrivee, limites):
         if courant == arrivee:
             break
 
-        for suivant, action in voisins(carte, courant):
-            if suivant in precedent:
+        for action, (dx, dy) in DIRECTIONS.items():
+            suivant = (courant[0] + dx, courant[1] + dy)
+
+            if suivant not in visitees or suivant in precedent:
                 continue
 
-            x, y = suivant
-            xmin, xmax, ymin, ymax = limites
+            # Les murs de la mini-carte ne concernent que la position actuelle.
+            if courant == depart and action in eviter:
+                continue
 
-            if not (xmin <= x <= xmax and ymin <= y <= ymax):
+            if liaison_bloquee(carte, courant, action):
                 continue
 
             precedent[suivant] = courant
@@ -77,7 +72,7 @@ def chemin(carte, depart, arrivee, limites):
             attente.append(suivant)
 
     if arrivee not in precedent:
-        return []
+        return None
 
     resultat = []
     courant = arrivee
@@ -89,76 +84,80 @@ def chemin(carte, depart, arrivee, limites):
     return list(reversed(resultat))
 
 
-def choisir(carte, cibles, cap=None, marge=6):
+def choisir(carte, cibles, cap=None, eviter=(), marge=6):
     """
-    Choisit le premier mouvement d'un itinéraire vers une case inconnue.
+    Rejoint une frontière connue, puis explore une case inconnue adjacente.
 
-    Les cases inconnues sont explorées de manière optimiste :
-    seules les liaisons déjà reconnues comme bloquées sont interdites.
+    Le trajet jusqu'à la frontière ne passe que par des cases visitées.
     """
     depart = carte.case(carte.position)
     visitees = set(carte.visites)
 
-    if not visitees:
-        return None
+    if depart not in visitees:
+        visitees.add(depart)
 
-    xs = [p[0] for p in visitees]
-    ys = [p[1] for p in visitees]
-
-    limites = (
-        min(xs) - marge,
-        max(xs) + marge,
-        min(ys) - marge,
-        max(ys) + marge,
-    )
-
-    direction = CAPS.get(cap) if cap else None
-
+    direction_cap = CAPS.get(cap) if cap else None
     candidats = []
 
-    for y in range(limites[2], limites[3] + 1):
-        for x in range(limites[0], limites[1] + 1):
-            cible = (x, y)
+    for origine in visitees:
+        trajet = chemin(carte, depart, origine, visitees, eviter)
 
-            if cible in visitees:
+        if trajet is None:
+            continue
+
+        for action, (dx, dy) in DIRECTIONS.items():
+            destination = (origine[0] + dx, origine[1] + dy)
+
+            # Une frontière est une case inconnue voisine d'une case connue.
+            if destination in visitees:
                 continue
 
-            dx = x - depart[0]
-            dy = y - depart[1]
+            # Ne pas réessayer une liaison déjà confirmée comme bloquée.
+            if liaison_bloquee(carte, origine, action):
+                continue
 
-            progression = (
-                dx * direction[0] + dy * direction[1]
-                if direction else 0
+            # À la position actuelle, respecter aussi les murs détectés
+            # sur la mini-carte du jeu.
+            if origine == depart and action in eviter:
+                continue
+
+            progression = 0
+            if direction_cap:
+                progression = (
+                    (destination[0] - depart[0]) * direction_cap[0]
+                    + (destination[1] - depart[1]) * direction_cap[1]
+                )
+
+            frequentation = carte.visites.get(origine, 0)
+
+            # Le cap favorise la progression, sans interdire un détour
+            # temporaire dans la direction opposée.
+            score = (
+                len(trajet)
+                + 0.8 * frequentation
+                - 1.5 * progression
             )
 
-            # Avec un objectif directionnel, ne retenir que
-            # les cases qui progressent dans la bonne direction.
-            if direction and progression <= 0:
-                continue
-
-            actions = chemin(carte, depart, cible, limites)
-
-            if not actions:
-                continue
-
-            # Préfère un chemin court qui avance vers l'objectif.
-            score = len(actions) - 1.5 * progression
-            candidats.append((score, actions, cible))
-
-    if not candidats and direction:
-        # Si aucune case ne permet de progresser directement,
-        # on cherche une case inconnue pour élargir la carte.
-        return choisir(carte, cibles, cap=None, marge=marge)
+            itineraire = trajet + [action]
+            candidats.append((score, itineraire, destination, origine))
 
     if not candidats:
+        print(
+            "[CONTOURNEMENT] aucune frontière accessible "
+            "(aucune route connue ou toutes les sorties sont bloquées)",
+            flush=True,
+        )
         return None
 
-    _, actions, cible = min(candidats, key=lambda item: item[0])
+    _, itineraire, destination, origine = min(
+        candidats,
+        key=lambda element: element[0],
+    )
 
     print(
-        f"[CONTOURNEMENT] destination={cible} "
-        f"itinéraire={actions}",
+        f"[CONTOURNEMENT] frontière={origine} "
+        f"case_inconnue={destination} itinéraire={itineraire}",
         flush=True,
     )
 
-    return actions[0]
+    return itineraire[0]

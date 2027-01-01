@@ -3,18 +3,18 @@
     "parle": true,
     "essais": 1,
     "vu_en": [
-      32,
-      72
+      -192,
+      120
     ],
-    "direction": "nord-ouest"
+    "direction": "ouest"
   },
   "Seth": {
     "parle": true,
     "essais": 1,
     "vu_en": [
-      32,
-      72
+      -192,
+      120
     ],
-    "direction": "nord"
+    "direction": "est"
   }
 }
