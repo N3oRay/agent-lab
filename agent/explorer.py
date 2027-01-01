@@ -85,22 +85,13 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         time.sleep(1)
         return point_rouge(image), carte_jeu.murs(image)
 
-    def quitter_combat() -> bool:
-        """Entrée met fin au combat, sauf si des ennemis sont proches."""
-        verifier()
-        sauvegarde.appuyer("Return")
-        time.sleep(2)
-        return mode(voir()[1]) == "exploration"
-
     nouvelles, pannes, faits = 0, 0, 0
     raison = "limite de pas atteinte"
     for i in range(1, pas + 1):
         zone, avant = centrer()
         if mode(avant) == "combat":
-            if not quitter_combat():
-                raison = "combat en cours, à terminer à la main"
-                break
-            zone, avant = centrer()
+            raison = "combat engagé"  # traité par agent.combat
+            break
         if mode(avant) in A_FERMER:  # écran resté ouvert : on le referme
             verifier()
             agir("fermer", ident, zone)

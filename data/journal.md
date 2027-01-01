@@ -9,3 +9,9 @@
 - You see: Max Stone.
 - You were hit for 1 hit point.
 - You were hit for 2 hit points.
+- You see Cave Rai
+- You see
+- You see Rat. . .
+- You se ~
+- You se Rat.
+- You see: Rock Column.

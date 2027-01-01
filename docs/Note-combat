@@ -1,41 +1,344 @@
-Voir: data/captures/combat.png
+Fichier à suivre :
+	modifié :         agent/explorer.py
+	modifié :         agent/pilote.py
+	nouveau fichier : data/captures/combat.png
+	modifié :         data/captures/curseur.png
+	modifié :         data/captures/explorer.png
+	modifié :         data/carte.json
+	modifié :         data/carte_jeu.json
+	modifié :         data/journal.md
+	nouveau fichier : data/progression.json
+	modifié :         data/strategie.json
+	modifié :         logs/llm.jsonl
+	modifié :         tests/test_pilote.py
 
-python -m agent.combat
-Vue : centre, 7 point(s)
-1. (345,185) rien de nouveau
-2. (295,175) rien de nouveau
-3. (315,145) You see: Max Stone.
-4. (345,235) rien de nouveau
-5. (355,85) rien de nouveau
-6. (245,275) rien de nouveau
-7. (295,325) rien de nouveau
-Vue : centre, 6 point(s)
-1. (345,185) rien de nouveau
-2. (295,175) You were hit for 1 hit point.
-3. (315,145) rien de nouveau
-4. (345,235) rien de nouveau
-5. (355,85) rien de nouveau
-6. (315,315) rien de nouveau
-Vue : centre, 6 point(s)
-1. (345,185) rien de nouveau
-2. (295,175) rien de nouveau
-3. (315,145) rien de nouveau
-4. (345,235) rien de nouveau
-5. (355,85) rien de nouveau
-6. (315,305) rien de nouveau
-Vue : centre, 7 point(s)
-1. (345,185) rien de nouveau
-2. (295,175) rien de nouveau
-3. (315,145) rien de nouveau
-4. (345,235) rien de nouveau
-5. (315,295) rien de nouveau
-6. (355,85) rien de nouveau
-7. (295,325) rien de nouveau
-Vue : centre, 6 point(s)
-1. (345,185) rien de nouveau
-2. (295,175) You were hit for 2 hit points.
-3. (315,145) rien de nouveau
-4. (345,235) rien de nouveau
-5. (355,85) rien de nouveau
-6. (315,315) rien de nouveau
-Aucun ennemi identifié : reprenez la main.
+Log du dernier test:
+
+python -m jouer_agent --pas 15
+Vue : centre, 2 point(s)
+1. (355,165) rien de nouveau
+2. (295,255) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=1.00
+    carte : point (322, 262), directions murées : étalonnage en cours
+[CURSEUR] position=(302, 248) cible=(450, 190)
+[CURSEUR] position=(302, 248) cible=(450, 190)
+[CURSEUR] position=(415, 190) cible=(450, 190)
+[CALIBRATION] souris=(120,-58) curseur_avant=(302, 248) curseur_apres=(415, 190)
+[CURSEUR] position=(415, 190) cible=(450, 190)
+[CURSEUR] position=(415, 190) cible=(450, 190)
+[CURSEUR] position=(447, 190) cible=(450, 190)
+[CALIBRATION] souris=(35,0) curseur_avant=(415, 190) curseur_apres=(447, 190)
+[CURSEUR] position=(447, 190) cible=(450, 190)
+[POSITIONNEMENT] ok=True position=(447, 190) cible=(450, 190)
+[VALIDATION] position=(447, 190) cible=(450, 190) état=accessible
+[CLIC] destination validée : position=(447, 190), cible=(450, 190)
+[1/1] cliquer_droite : déplacement (128,0), netteté 240, position=(128, -72), case nouvelle
+3 cases visitées (@ = position)
+#.@
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": true, "raison": "objectif atteint", "cases_nouvelles": 1, "pas": 1}, "strategie": {"type": "objectif_atteint", "compteur": 0, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 2 point(s)
+1. (225,165) rien de nouveau
+2. (435,195) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (330, 266), directions murées : étalonnage en cours
+[CURSEUR] position=(435, 200) cible=(320, 110)
+[CURSEUR] position=(435, 200) cible=(320, 110)
+[CURSEUR] position=(335, 106) cible=(320, 110)
+[CALIBRATION] souris=(-115,-90) curseur_avant=(435, 200) curseur_apres=(335, 106)
+[CURSEUR] position=(335, 106) cible=(320, 110)
+[POSITIONNEMENT] ok=True position=(335, 106) cible=(320, 110)
+[VALIDATION] position=(335, 106) cible=(320, 110) état=accessible
+[CLIC] destination validée : position=(335, 106), cible=(320, 110)
+[1/1] cliquer_haut : déplacement (0,-48), netteté 266, position=(128, -120), case nouvelle
+    noté : You see Cave Rai
+4 cases visitées (@ = position)
+..@
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": true, "raison": "objectif atteint", "cases_nouvelles": 1, "pas": 1}, "strategie": {"type": "objectif_atteint", "compteur": 0, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 4 point(s)
+1. (235,95) rien de nouveau
+2. (205,255) rien de nouveau
+3. (325,105) rien de nouveau
+4. (365,195) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (338, 256), directions murées : cliquer_bas, cliquer_bas_droite, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_gauche
+[CURSEUR] position=(367, 202) cible=(320, 110)
+[CURSEUR] position=(367, 202) cible=(320, 110)
+[CURSEUR] position=(303, 104) cible=(320, 110)
+[CALIBRATION] souris=(-47,-92) curseur_avant=(367, 202) curseur_apres=(303, 104)
+[CURSEUR] position=(303, 104) cible=(320, 110)
+[CURSEUR] position=(303, 104) cible=(320, 110)
+[CURSEUR] position=(335, 104) cible=(320, 110)
+[CALIBRATION] souris=(17,6) curseur_avant=(303, 104) curseur_apres=(335, 104)
+[CURSEUR] position=(335, 104) cible=(320, 110)
+[POSITIONNEMENT] ok=True position=(335, 104) cible=(320, 110)
+[VALIDATION] position=(335, 104) cible=(320, 110) état=accessible
+[CLIC] destination validée : position=(335, 104), cible=(320, 110)
+[1/1] cliquer_haut : déplacement (0,0), netteté 464, position=(128, -120)
+4 cases visitées (@ = position)
+..@
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "limite de pas atteinte", "cases_nouvelles": 0, "pas": 1}, "strategie": {"type": "echec_progression", "compteur": 1, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 4 point(s)
+1. (335,105) rien de nouveau
+2. (235,95) rien de nouveau
+3. (205,255) rien de nouveau
+4. (365,195) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.50
+    carte : point (338, 256), directions murées : cliquer_bas, cliquer_bas_droite, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_gauche
+[CURSEUR] position=(367, 202) cible=(430, 120)
+[CURSEUR] position=(367, 202) cible=(430, 120)
+[CURSEUR] position=(415, 116) cible=(430, 120)
+[CALIBRATION] souris=(63,-82) curseur_avant=(367, 202) curseur_apres=(415, 116)
+[CURSEUR] position=(415, 116) cible=(430, 120)
+[POSITIONNEMENT] ok=True position=(415, 116) cible=(430, 120)
+[VALIDATION] position=(415, 116) cible=(430, 120) état=accessible
+[CLIC] destination validée : position=(415, 116), cible=(430, 120)
+[1/1] cliquer_haut_droite : déplacement (0,0), netteté 470, position=(128, -120)
+4 cases visitées (@ = position)
+..@
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "limite de pas atteinte", "cases_nouvelles": 0, "pas": 1}, "strategie": {"type": "echec_progression", "compteur": 2, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 4 point(s)
+1. (415,115) rien de nouveau
+2. (235,95) rien de nouveau
+3. (205,255) rien de nouveau
+4. (365,195) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (338, 256), directions murées : cliquer_bas, cliquer_bas_droite, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_gauche
+[CURSEUR] position=(367, 202) cible=(190, 190)
+[CURSEUR] position=(367, 202) cible=(190, 190)
+[CURSEUR] position=(239, 178) cible=(190, 190)
+[CALIBRATION] souris=(-120,-12) curseur_avant=(367, 202) curseur_apres=(239, 178)
+[CURSEUR] position=(239, 178) cible=(190, 190)
+[CURSEUR] position=(239, 178) cible=(190, 190)
+[CURSEUR] position=(191, 190) cible=(190, 190)
+[CALIBRATION] souris=(-49,12) curseur_avant=(239, 178) curseur_apres=(191, 190)
+[CURSEUR] position=(191, 190) cible=(190, 190)
+[POSITIONNEMENT] ok=True position=(191, 190) cible=(190, 190)
+[VALIDATION] position=(191, 190) cible=(190, 190) état=inaccessible
+[CLIC] repli : position=(255, 190), cible=(248, 190)
+[1/1] cliquer_gauche : déplacement (-64,0), netteté 311, position=(64, -120), case nouvelle
+    noté : You see
+    noté : You see Rat. . .
+    noté : You se ~
+    noté : You se Rat.
+5 cases visitées (@ = position)
+.@#
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": true, "raison": "objectif atteint", "cases_nouvelles": 1, "pas": 1}, "strategie": {"type": "objectif_atteint", "compteur": 0, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 3 point(s)
+1. (275,95) rien de nouveau
+2. (265,195) rien de nouveau
+3. (275,245) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (334, 254), directions murées : cliquer_bas, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_droite
+[CURSEUR] position=(271, 251) cible=(320, 110)
+[CURSEUR] position=(271, 251) cible=(320, 110)
+[CURSEUR] position=(329, 129) cible=(320, 110)
+[CALIBRATION] souris=(49,-120) curseur_avant=(271, 251) curseur_apres=(329, 129)
+[CURSEUR] position=(329, 129) cible=(320, 110)
+[CURSEUR] position=(329, 129) cible=(320, 110)
+[CURSEUR] position=(303, 106) cible=(320, 110)
+[CALIBRATION] souris=(-9,-19) curseur_avant=(329, 129) curseur_apres=(303, 106)
+[CURSEUR] position=(303, 106) cible=(320, 110)
+[CURSEUR] position=(303, 106) cible=(320, 110)
+[CURSEUR] position=(329, 106) cible=(320, 110)
+[CALIBRATION] souris=(17,4) curseur_avant=(303, 106) curseur_apres=(329, 106)
+[CURSEUR] position=(329, 106) cible=(320, 110)
+[POSITIONNEMENT] ok=True position=(329, 106) cible=(320, 110)
+[VALIDATION] position=(329, 106) cible=(320, 110) état=accessible
+[CLIC] destination validée : position=(329, 106), cible=(320, 110)
+[1/1] cliquer_haut : déplacement (0,0), netteté 468, position=(64, -120)
+5 cases visitées (@ = position)
+.@#
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "limite de pas atteinte", "cases_nouvelles": 0, "pas": 1}, "strategie": {"type": "echec_progression", "compteur": 1, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 4 point(s)
+1. (335,105) rien de nouveau
+2. (275,95) You see: Rock Column.
+3. (275,245) rien de nouveau
+4. (285,175) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (334, 254), directions murées : cliquer_bas, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_droite
+[CURSEUR] position=(271, 178) cible=(210, 120)
+[CURSEUR] position=(271, 178) cible=(210, 120)
+[CURSEUR] position=None cible=(210, 120)
+[CALIBRATION] souris=(-61,-58) curseur_avant=(271, 178) curseur_apres=None
+[CURSEUR] position=None cible=(210, 120)
+[POSITIONNEMENT] ok=False position=None cible=(210, 120)
+[VALIDATION] position=None cible=(210, 120) état=unknown
+[CLIC] repli : position=(274, 154), cible=(260, 152)
+[1/1] cliquer_haut_gauche : déplacement (-48,-36), netteté 279, position=(16, -156), case nouvelle
+6 cases visitées (@ = position)
+@##
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": true, "raison": "objectif atteint", "cases_nouvelles": 1, "pas": 1}, "strategie": {"type": "objectif_atteint", "compteur": 0, "objectif_suspendu": false}}
+[PROGRESSION] 0 exp gagnés au total
+Vue : centre, 5 point(s)
+1. (325,285) rien de nouveau
+2. (265,145) rien de nouveau
+3. (265,195) rien de nouveau
+4. (215,205) rien de nouveau
+5. (345,215) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+6 cases visitées (@ = position)
+@##
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "combat engagé", "cases_nouvelles": 0, "pas": 0}, "strategie": {"type": "combat", "compteur": 0}}
+[PROGRESSION] 0 exp gagnés au total
+[COMBAT] Début
+PV illisibles : la sécurité des PV est inactive (apprendre les chiffres).
+Ennemis vus : [(339, 173), (596, 54)] ; points d'action : 6
+Attaque en (339, 173)
+Ennemis vus : [(595, 54)] ; points d'action : 3
+Attaque en (595, 54)
+Souris en mode déplacement : aucun clic.
++25 exp (total 25)
+Combat terminé.
+[COMBAT] terminé, +25 exp
+Vue : centre, 5 point(s)
+1. (275,165) rien de nouveau
+2. (295,215) rien de nouveau
+3. (275,325) rien de nouveau
+4. (335,215) rien de nouveau
+5. (335,125) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (340, 244), directions murées : cliquer_bas, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_droite, cliquer_haut_gauche
+[CURSEUR] position=None cible=(320, 110)
+[POSITIONNEMENT] ok=False position=None cible=(320, 110)
+[VALIDATION] position=None cible=(320, 110) état=unknown
+[CLIC] repli : position=(313, 140), cible=(320, 146)
+[1/1] cliquer_haut : déplacement (0,0), netteté 482, position=(16, -156)
+6 cases visitées (@ = position)
+@##
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "limite de pas atteinte", "cases_nouvelles": 0, "pas": 1}, "strategie": {"type": "echec_progression", "compteur": 1, "objectif_suspendu": false}}
+[PROGRESSION] 25 exp gagnés au total
+Vue : centre, 5 point(s)
+1. (275,165) rien de nouveau
+2. (295,215) rien de nouveau
+3. (275,325) rien de nouveau
+4. (335,215) rien de nouveau
+5. (335,125) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (340, 244), directions murées : cliquer_bas, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_droite, cliquer_haut_gauche
+[CURSEUR] position=None cible=(430, 260)
+[POSITIONNEMENT] ok=False position=None cible=(430, 260)
+[VALIDATION] position=None cible=(430, 260) état=unknown
+[1/1] cliquer_bas_droite : déplacement (0,0), netteté 465, position=(16, -156)
+6 cases visitées (@ = position)
+@##
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "limite de pas atteinte", "cases_nouvelles": 0, "pas": 1}, "strategie": {"type": "echec_progression", "compteur": 2, "objectif_suspendu": false}}
+[PROGRESSION] 25 exp gagnés au total
+Vue : centre, 5 point(s)
+1. (275,165) rien de nouveau
+2. (295,215) rien de nouveau
+3. (365,225) rien de nouveau
+4. (275,325) rien de nouveau
+5. (335,125) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=0.80
+    carte : point (340, 244), directions murées : cliquer_bas, cliquer_bas_gauche, cliquer_droite, cliquer_gauche, cliquer_haut_droite, cliquer_haut_gauche
+[CURSEUR] position=None cible=(190, 190)
+[POSITIONNEMENT] ok=False position=None cible=(190, 190)
+[VALIDATION] position=None cible=(190, 190) état=unknown
+[CLIC] repli : position=(191, 189), cible=(190, 190)
+[1/1] cliquer_gauche : déplacement (0,0), netteté 473, position=(16, -156)
+6 cases visitées (@ = position)
+@##
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "limite de pas atteinte", "cases_nouvelles": 0, "pas": 1}, "strategie": {"type": "objectif_suspendu", "compteur": 3, "objectif_suspendu": true}}
+[PROGRESSION] 25 exp gagnés au total
+Vue : centre, 5 point(s)
+1. (275,165) rien de nouveau
+2. (295,215) rien de nouveau
+3. (195,185) rien de nouveau
+4. (275,325) flèche non reconnue
+5. (335,215) rien de nouveau
+[ACTION] explore | objectif=explorer une autre zone pour découvrir une alternative | raison=Objectif précédent suspendu après 3 échecs ; repli déterministe vers une zone moins visitée. | ton=neutral | confiance=1.00
+6 cases visitées (@ = position)
+@##
+#.#
+#..
+[RÉSULTAT] {"succes": true, "panne_technique": false, "details": {"atteint": false, "raison": "combat engagé", "cases_nouvelles": 0, "pas": 0}, "strategie": {"type": "combat", "compteur": 0}}
+[PROGRESSION] 25 exp gagnés au total
+[COMBAT] Début
+PV illisibles : la sécurité des PV est inactive (apprendre les chiffres).
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(290, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (290, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(290, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (290, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(291, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (291, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(290, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (290, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Fin du tour.
+Ennemis vus : [(290, 172), (462, 79), (590, 103)] ; points d'action : 6
+Attaque en (290, 172)
+Attaque en (462, 79)
+Attaque en (590, 103)
+Le jeu n'est plus au premier plan : arrêt.

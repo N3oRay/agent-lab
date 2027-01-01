@@ -164,7 +164,16 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         mode_jeu = contexte["jeu"]["mode"]
         contexte["strategie"] = strategie.contexte()
         if mode_jeu == "combat":  # des règles, pas le modèle
-            if not combat.combattre(titre):
+            print("[COMBAT] Début", flush=True)
+            avant = progression.charger()["exp_gagnee"]
+            termine = combat.combattre(titre)
+            bilan = {"succes": termine,
+                     "exp": progression.charger()["exp_gagnee"] - avant}
+            historique.append({"cycle": numero, "action": "combat", "resultat": bilan})
+            print(f"[COMBAT] {'terminé' if termine else 'interrompu'}, "
+                  f"+{bilan['exp']} exp", flush=True)
+            if not termine:
+                print("[ARRÊT] Reprenez la main pour ce combat.", flush=True)
                 break
             continue
         nouveautes, cible, but = [], None, None
@@ -214,7 +223,12 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
             fiche = rencontres.charger().get(cible["nom"], {})
             rencontres.noter(cible["nom"], parle=bool(resultat.get("succes")),
                              essais=fiche.get("essais", 0) + 1)
-        resultat["strategie"] = strategie.noter(choix, resultat)
+        details = resultat.get("details")
+        if isinstance(details, dict) and details.get("raison") == "combat engagé":
+            # Être attaqué n'est pas un échec de l'exploration.
+            resultat["strategie"] = {"type": "combat", "compteur": 0}
+        else:
+            resultat["strategie"] = strategie.noter(choix, resultat)
         entree = {
             "cycle": numero, "action": choix.action, "objectif": choix.objectif,
             "raison": choix.raison, "ton": choix.ton, "resultat": resultat,
