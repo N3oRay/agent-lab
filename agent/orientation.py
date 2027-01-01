@@ -46,8 +46,24 @@ class Orientation:
         # d'agent.explorer(pas=1). C'était une source majeure de perte de mémoire.
         return cls(Carte.charger(chemin))
 
-    def choisir_exploration(self, cibles: dict[str, tuple[int, int]],
-                            cap: str | None = None, eviter=()) -> str:
+    def choisir_exploration(
+        self,
+        cibles: dict[str, tuple[int, int]],
+        cap: str | None = None,
+        eviter=(),
+    ) -> str:
+        from . import contournement
+
+        action = contournement.choisir(
+            self.carte,
+            cibles,
+            cap=cap,
+        )
+
+        if action is not None:
+            return action
+
+        # Repli sur l'ancien choix si aucun itinéraire n'est disponible.
         return self.carte.choisir(cibles, cap, eviter)
 
     def actualiser(

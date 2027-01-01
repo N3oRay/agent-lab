@@ -114,41 +114,34 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
             chemin = controle.capturer(zone, "curseur_echec")
 
             with Image.open(chemin) as image:
-                position = controle.curseur(image)
                 etat = controle.type_curseur(image)
 
-            bien_place = (
-                position is not None
-                and max(
-                    abs(CIBLES[action][0] - position[0]),
-                    abs(CIBLES[action][1] - position[1]),
-                ) <= controle.TOLERANCE_CURSEUR
-            )
+            if etat == "unknown":
+                pannes += 1
+                print("[PANNE CURSEUR] aucune liaison bloquée", flush=True)
 
-            # On ne conclut à une destination inaccessible
-            # que si le curseur est réellement sur la cible.
-            if bien_place and etat == "inaccessible":
+                if pannes >= 3:
+                    raison = "curseur introuvable après récupération"
+                    break
+
+                continue
+
+            if etat == "inaccessible":
+                position = carte.case(carte.position)
+                carte.essais[position, action] = (
+                    carte.essais.get((position, action), 0) + 1
+                )
+                orientation.enregistrer(FICHIER)
+
                 print(
-                    f"[DESTINATION INACCESSIBLE] "
-                    f"position={position}, cible={CIBLES[action]}",
+                    f"[OBSTACLE] liaison bloquée : {position} -> {action}",
                     flush=True,
                 )
-                raison = "destination non accessible"
-                break
 
-            # Curseur absent ou positionnement non validé :
-            # on considère cela comme une panne récupérable.
-            pannes += 1
-            print(
-                f"[PANNE POSITIONNEMENT] {pannes}/3 "
-                f"position={position}, état={etat}, "
-                f"cible={CIBLES[action]}",
-                flush=True,
-            )
+                continue
 
-            if pannes >= 3:
-                raison = "curseur non positionné après trois tentatives"
-                break
+            raison = "clic refusé sans obstacle confirmé"
+            break
 
             continue
         # Une action réussie remet à zéro les pannes consécutives.
