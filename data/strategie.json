@@ -1,0 +1,13 @@
+{
+  "objectif_actif": "parler a seth",
+  "echecs": {
+    "parler a katrina": 0,
+    "parler a seth": 0
+  },
+  "objectifs_suspendus": {},
+  "pannes_techniques": {
+    "parler a katrina": 0,
+    "parler a seth": 0
+  },
+  "dernier_changement": ""
+}
