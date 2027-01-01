@@ -57,3 +57,36 @@ def test_le_tour_ennemi_reste_du_combat():
     image = Image.new("RGB", (640, 480))
     image.paste((220, 40, 40), (582, 416, 590, 424))
     assert mode(image) == "combat"
+
+
+def test_sans_ennemi_clique_arme_puis_fin_de_tour_puis_fin_de_combat(tmp_path):
+    from contextlib import ExitStack
+    from unittest.mock import patch
+
+    souris, clics = [None], []
+    Image.new("RGB", (640, 480)).save(tmp_path / "c.png")
+
+    def xdotool(*a):
+        if a[0] == "mousedown":
+            clics.append(souris[0])
+        return "1"
+
+    remplacements = [
+        (combat.controle, "trouver_fenetre", lambda t: ("1", {})),
+        (combat.controle, "activer", lambda i: None),
+        (combat.controle, "xdotool", xdotool),
+        (combat.controle, "capturer", lambda z, n: tmp_path / "c.png"),
+        (combat.controle, "poser", lambda i, x, y: souris.__setitem__(0, (x, y))),
+        (combat.sauvegarde, "appuyer", lambda t: None),
+        (combat.time, "sleep", lambda s: None),
+        (combat, "percevoir", lambda c: {"pv": 12, "messages": ""}),
+        (combat, "mode", lambda i: "exploration" if combat.FIN_COMBAT in clics else "combat"),
+        (combat, "voyants", lambda i: (True, 6)),
+        (combat, "ennemis", lambda i: []),
+    ]
+    with ExitStack() as pile:
+        for cible, nom, valeur in remplacements:
+            pile.enter_context(patch.object(cible, nom, valeur))
+        assert combat.combattre()
+
+    assert clics == [combat.ARME, combat.FIN_TOUR, combat.ARME, combat.FIN_COMBAT]

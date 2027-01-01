@@ -11,6 +11,10 @@ from .perception import mode, normaliser, percevoir
 
 PERSONNAGE = (320, 190)
 REPOS = (590, 350)  # la souris attend là pour ne masquer aucun ennemi
+# Boutons de l'interface (640x480). Les clics remplacent Espace et Entrée.
+ARME = (353, 427)  # passe en mode attaque et réaffiche les contours
+FIN_TOUR = (610, 433)
+FIN_COMBAT = (610, 455)
 COUT_ATTAQUE = 3  # coup de couteau (« AP 3 » sous l'arme)
 PV_MINIMUM = 10
 DIODES = (318, 327, 336, 346, 355, 364, 373, 382, 391, 400)
@@ -123,10 +127,10 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
     def voir():
         return normaliser(Image.open(capture()))
 
-    def touche(nom, attente=1.0):
+    def touche(nom):
         verifier()
         sauvegarde.appuyer(nom)
-        time.sleep(attente)
+        time.sleep(1)
 
     def cliquer():
         verifier()
@@ -141,19 +145,25 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
             controle.xdotool("mousemove_relative", "--", str(dx), "0")
         time.sleep(0.3)
 
+    def bouton(point):
+        placer_souris(*point)
+        cliquer()
+        time.sleep(1.5)
+
     def frapper(cible) -> bool:
         """Vrai si des points d'action ont été dépensés."""
+        bouton(ARME)  # plus sûr que de faire défiler les modes au clic droit
         placer_souris(*cible)
-        for _ in range(3):  # le clic droit fait défiler les modes de la souris
-            if viseur_vu(voir(), *cible):
-                avant = voyants(voir())[1]
-                cliquer()
-                time.sleep(3)
-                image = voir()
-                return mode(image) != "combat" or voyants(image)[1] < avant
-            controle.clic_droit()
-        print("Viseur non reconnu : aucun clic.")
-        return False
+        vue = capture()
+        image = normaliser(Image.open(vue))
+        if not viseur_vu(image, *cible) and controle.curseur(Image.open(vue)):
+            print("Souris en mode déplacement : aucun clic.")
+            return False
+        avant = voyants(image)[1]
+        cliquer()
+        time.sleep(3)
+        image = voir()
+        return mode(image) != "combat" or voyants(image)[1] < avant
 
     def approcher(cible) -> bool:
         but = tuple(round(c + 0.3 * (p - c)) for c, p in zip(cible, PERSONNAGE))
@@ -197,6 +207,10 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
             time.sleep(2)
             continue
         cibles = ennemis(image)
+        if not cibles:  # les contours disparaissent parfois : l'arme les réaffiche
+            bouton(ARME)
+            placer_souris(*REPOS)
+            cibles = ennemis(voir())
         print(f"Ennemis vus : {cibles or 'aucun'} ; points d'action : {points}")
         agi = False
         if cibles and points >= COUT_ATTAQUE:
@@ -207,15 +221,19 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
                     break
             agi = agi or approcher(cibles[0])
         sans_ennemi = 0 if cibles else sans_ennemi + 1
-        if not agi:
-            if sans_ennemi >= 2:
-                touche("Return", 2)  # refusé par le jeu s'il reste un ennemi proche
-                if mode(voir()) != "combat":
-                    continue
-            if sans_ennemi >= 5:
-                print("Aucun ennemi visible : reprenez la main.")
-                return False
-            touche("space", 3)  # fin de notre tour
+        if agi:
+            continue
+        if sans_ennemi >= 2:
+            print("Fin du combat demandée.")
+            bouton(FIN_COMBAT)  # refusée par le jeu s'il reste un ennemi proche
+            if mode(voir()) != "combat":
+                continue
+        if sans_ennemi >= 6:
+            print("Aucun ennemi visible : reprenez la main.")
+            return False
+        print("Fin du tour.")
+        bouton(FIN_TOUR)
+        time.sleep(2)
     print("Combat trop long : reprenez la main.")
     return False
 

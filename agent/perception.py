@@ -72,7 +72,8 @@ def _glyphes(image, zone) -> list[str]:
     for i in range(3):
         cellule = bloc.crop((9 + 9 * i, 0, 18 + 9 * i, bloc.height))
         masque = Image.new("L", cellule.size)
-        masque.putdata([255 if min(p) > 110 else 0 for p in _pixels(cellule)])
+        # Blancs, puis jaunes ou rouges quand les PV baissent.
+        masque.putdata([255 if max(p) > 110 else 0 for p in _pixels(cellule)])
         boite = masque.getbbox()
         if not boite:
             return []
