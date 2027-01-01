@@ -260,23 +260,41 @@ def clic_droit():
     time.sleep(0.4)
 
 
-def deplacer_souris(ident: str, dx: int, dy: int):
-    """Mouvement relatif de la souris du jeu (unités 640x480)."""
+def deplacer_souris(
+    ident: str,
+    dx: int,
+    dy: int,
+    recentrer: bool = True,
+):
+    """Mouvement relatif de la souris du jeu."""
     if xdotool("getactivewindow") != ident:
         raise SystemExit("Le jeu n'est plus au premier plan : arrêt.")
-    # Le pointeur système repart du centre pour ne pas sortir de la fenêtre.
-    xdotool("mousemove", "--window", ident, "640", "360")
+
+    if recentrer:
+        xdotool("mousemove", "--window", ident, "640", "360")
+
     xdotool("mousemove_relative", "--", str(dx), str(dy))
     time.sleep(0.3)
 
 
 def poser(ident: str, x: int, y: int):
-    """Met la souris du jeu au pixel près (x, y en 640x480), sans dépendre de
-    l'hexagone : on la pousse dans le coin haut gauche puis on compte."""
+    """Repositionne la souris par déplacements relatifs cumulés."""
+    # Recentrage initial unique.
+    xdotool("mousemove", "--window", ident, "640", "360")
+    time.sleep(0.3)
+
+    # Pousser vers le coin sans réinitialiser la position.
     for _ in range(3):
-        deplacer_souris(ident, -300, -200)
-    deplacer_souris(ident, x // 2, y // 2)
-    deplacer_souris(ident, x - x // 2, y - y // 2)
+        deplacer_souris(ident, -300, -200, recentrer=False)
+
+    # Rejoindre la position souhaitée.
+    deplacer_souris(ident, x // 2, y // 2, recentrer=False)
+    deplacer_souris(
+        ident,
+        x - x // 2,
+        y - y // 2,
+        recentrer=False,
+    )
 
 
 def analyser(chemin: Path):

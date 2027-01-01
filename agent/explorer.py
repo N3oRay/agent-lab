@@ -111,33 +111,46 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         clic = agir(action, ident, zone)
         # Un curseur introuvable est une panne, pas un obstacle.
         if not clic:
-            # Capture fraîche : ne pas analyser une ancienne image curseur.png.
             chemin = controle.capturer(zone, "curseur_echec")
 
             with Image.open(chemin) as image:
+                position = controle.curseur(image)
                 etat = controle.type_curseur(image)
 
-            if etat == "unknown":
-                pannes += 1
+            bien_place = (
+                position is not None
+                and max(
+                    abs(CIBLES[action][0] - position[0]),
+                    abs(CIBLES[action][1] - position[1]),
+                ) <= controle.TOLERANCE_CURSEUR
+            )
+
+            # On ne conclut à une destination inaccessible
+            # que si le curseur est réellement sur la cible.
+            if bien_place and etat == "inaccessible":
                 print(
-                    f"[PANNE CURSEUR] tentative {pannes}/3 "
-                    "— aucun clic effectué",
+                    f"[DESTINATION INACCESSIBLE] "
+                    f"position={position}, cible={CIBLES[action]}",
                     flush=True,
                 )
+                raison = "destination non accessible"
+                break
 
-                if pannes >= 3:
-                    raison = "curseur introuvable après récupération"
-                    break
-
-                continue
-
+            # Curseur absent ou positionnement non validé :
+            # on considère cela comme une panne récupérable.
+            pannes += 1
             print(
-                f"[DESTINATION REFUSÉE] état du curseur : {etat}",
+                f"[PANNE POSITIONNEMENT] {pannes}/3 "
+                f"position={position}, état={etat}, "
+                f"cible={CIBLES[action]}",
                 flush=True,
             )
 
-            raison = "destination non accessible"
-            break
+            if pannes >= 3:
+                raison = "curseur non positionné après trois tentatives"
+                break
+
+            continue
         # Une action réussie remet à zéro les pannes consécutives.
         pannes = 0
         # Attendre la fin de la marche : deux images identiques de suite.

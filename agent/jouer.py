@@ -221,16 +221,22 @@ def agir(action: str, ident: str, zone: dict) -> bool:
     def deplacer(dx, dy):
         avant = observer()
 
+        souris_avant = controle.xdotool("getmouselocation", "--shell")
+
         controle.xdotool(
             "mousemove_relative", "--", str(dx), str(dy)
         )
         time.sleep(0.4)
 
+        souris_apres = controle.xdotool("getmouselocation", "--shell")
+
         apres = observer()
 
         print(
-            f"[CALIBRATION] souris=({dx},{dy}) "
-            f"curseur_avant={avant} curseur_apres={apres}",
+            f"[CALIBRATION] delta=({dx},{dy}) "
+            f"curseur={avant}->{apres}\n"
+            f"[SOURIS SYSTÈME] avant={souris_avant} "
+            f"après={souris_apres}",
             flush=True,
         )
 
