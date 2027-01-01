@@ -236,7 +236,13 @@ def agir(action: str, ident: str, zone: dict) -> bool:
 
     echelle = controle.GAIN_SOURIS
 
-    ok, vu = controle.viser(cible, observer, deplacer, echelle)
+    ok, vu = controle.placer(
+        cible,
+        observer,
+        deplacer,
+        echelle,
+        controle.clic_droit,
+    )
 
     print(
         f"[POSITIONNEMENT] ok={ok} position={vu} cible={cible}",
@@ -246,13 +252,24 @@ def agir(action: str, ident: str, zone: dict) -> bool:
     image_curseur = Image.open(
         controle.capturer(zone, "curseur")
     ).copy()
+
     vu = controle.curseur(image_curseur)
     etat = controle.type_curseur(image_curseur)
-    print(f"[VALIDATION] position={vu} cible={cible} état={etat}", flush=True)
 
-    if (not ok or vu is None or etat != "accessible"
-            or max(abs(cible[0] - vu[0]), abs(cible[1] - vu[1]))
-            > controle.TOLERANCE_CURSEUR):
+    print(
+        f"[VALIDATION] position={vu} cible={cible} état={etat}",
+        flush=True,
+    )
+
+    if (
+        not ok
+        or vu is None
+        or etat != "accessible"
+        or max(
+            abs(cible[0] - vu[0]),
+            abs(cible[1] - vu[1]),
+        ) > controle.TOLERANCE_CURSEUR
+    ):
         return viser_eclaire(cible, ident, zone)
 
     if controle.xdotool("getactivewindow") != ident:

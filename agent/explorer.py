@@ -110,14 +110,36 @@ def explorer(pas: int = 20, titre: str = "FALLOUT", emplacement: int | None = No
         verifier()
         clic = agir(action, ident, zone)
         # Un curseur introuvable est une panne, pas un obstacle.
-        perdu = not clic and controle.type_curseur(
-            Image.open(controle.DOSSIER / "curseur.png")) == "unknown"
-        pannes = pannes + 1 if perdu else 0
-        if pannes >= 3:
-            raison = "curseur introuvable trois fois"
+        if not clic:
+            # Capture fraîche : ne pas analyser une ancienne image curseur.png.
+            chemin = controle.capturer(zone, "curseur_echec")
+
+            with Image.open(chemin) as image:
+                etat = controle.type_curseur(image)
+
+            if etat == "unknown":
+                pannes += 1
+                print(
+                    f"[PANNE CURSEUR] tentative {pannes}/3 "
+                    "— aucun clic effectué",
+                    flush=True,
+                )
+
+                if pannes >= 3:
+                    raison = "curseur introuvable après récupération"
+                    break
+
+                continue
+
+            print(
+                f"[DESTINATION REFUSÉE] état du curseur : {etat}",
+                flush=True,
+            )
+
+            raison = "destination non accessible"
             break
-        if perdu:
-            continue
+        # Une action réussie remet à zéro les pannes consécutives.
+        pannes = 0
         # Attendre la fin de la marche : deux images identiques de suite.
         precedente = voir()[1]
         for _ in range(8):
