@@ -6,3 +6,6 @@
 - You see: Rocks.
 - You see: Cave Wall.
 - You are victorious in combat, you earn 25 exp.
+- You see: Max Stone.
+- You were hit for 1 hit point.
+- You were hit for 2 hit points.

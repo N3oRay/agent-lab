@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import decision, objectifs, rencontres
+from . import combat, decision, objectifs, rencontres
 from .perception import mode, normaliser, percevoir
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -163,6 +163,10 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         contexte, zone = _contexte(titre, ident, historique)
         mode_jeu = contexte["jeu"]["mode"]
         contexte["strategie"] = strategie.contexte()
+        if mode_jeu == "combat":  # des règles, pas le modèle
+            if not combat.combattre(titre):
+                break
+            continue
         nouveautes, cible, but = [], None, None
         if mode_jeu == "exploration":  # coup d'œil autour avant de décider
             from . import explorer, observationproche

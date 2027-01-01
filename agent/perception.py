@@ -134,7 +134,9 @@ def mode(image) -> str:
         return "fouille"
     # Les voyants TURN/CMBT sont plus ternes selon la taille de la fenêtre.
     vert = lambda s: _part(image, COMBAT, lambda r, g, b: g > s and r < 120 and b < 120)
-    if vert(170) > 0.01 or vert(110) > 0.02:
+    # Pendant le tour de l'ennemi, les voyants sont rouges.
+    rouge_combat = _part(image, COMBAT, lambda r, g, b: r > 170 and g < 90 and b < 90)
+    if vert(170) > 0.01 or vert(110) > 0.02 or rouge_combat > 0.008:
         return "combat"
     return "exploration"
 

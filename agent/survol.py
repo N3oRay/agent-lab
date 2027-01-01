@@ -17,7 +17,7 @@ ATTENTE = 2.0  # secondes au plus avant de conclure que rien n'est décrit
 
 
 def survoler(titre: str, choisir_points, vues=("centre",), patience: int | None = None,
-             vus: list | None = None) -> list[str]:
+             vus: list | None = None, modes=("exploration",)) -> list[str]:
     """`choisir_points(image 640x480)` donne les points ; renvoie les notes neuves.
 
     `patience` : abandonne une vue après autant de points muets à la suite.
@@ -68,16 +68,19 @@ def survoler(titre: str, choisir_points, vues=("centre",), patience: int | None 
         if fleche_vue(voir(), x, y):
             en_fleche = True
             return True
-        verifier()
-        controle.clic_droit()  # on était sans doute en mode déplacement
-        en_fleche = fleche_vue(voir(), x, y)
+        for _ in range(2):  # en combat, la souris a trois modes
+            verifier()
+            controle.clic_droit()
+            en_fleche = fleche_vue(voir(), x, y)
+            if en_fleche:
+                break
         return en_fleche
 
     try:
         for vue in vues:
             cadrer(vue)
             image = voir()
-            if mode(image) != "exploration":
+            if mode(image) not in modes:
                 print(f"Mode {mode(image)} : rien à examiner.")
                 break
             points = choisir_points(image)
