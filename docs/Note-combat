@@ -1,0 +1,41 @@
+Voir: data/captures/combat.png
+
+python -m agent.combat
+Vue : centre, 7 point(s)
+1. (345,185) rien de nouveau
+2. (295,175) rien de nouveau
+3. (315,145) You see: Max Stone.
+4. (345,235) rien de nouveau
+5. (355,85) rien de nouveau
+6. (245,275) rien de nouveau
+7. (295,325) rien de nouveau
+Vue : centre, 6 point(s)
+1. (345,185) rien de nouveau
+2. (295,175) You were hit for 1 hit point.
+3. (315,145) rien de nouveau
+4. (345,235) rien de nouveau
+5. (355,85) rien de nouveau
+6. (315,315) rien de nouveau
+Vue : centre, 6 point(s)
+1. (345,185) rien de nouveau
+2. (295,175) rien de nouveau
+3. (315,145) rien de nouveau
+4. (345,235) rien de nouveau
+5. (355,85) rien de nouveau
+6. (315,305) rien de nouveau
+Vue : centre, 7 point(s)
+1. (345,185) rien de nouveau
+2. (295,175) rien de nouveau
+3. (315,145) rien de nouveau
+4. (345,235) rien de nouveau
+5. (315,295) rien de nouveau
+6. (355,85) rien de nouveau
+7. (295,325) rien de nouveau
+Vue : centre, 6 point(s)
+1. (345,185) rien de nouveau
+2. (295,175) You were hit for 2 hit points.
+3. (315,145) rien de nouveau
+4. (345,235) rien de nouveau
+5. (355,85) rien de nouveau
+6. (315,315) rien de nouveau
+Aucun ennemi identifié : reprenez la main.

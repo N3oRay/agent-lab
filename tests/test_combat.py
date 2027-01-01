@@ -2,7 +2,7 @@ import pytest
 pytest.importorskip("mss")
 from PIL import Image
 
-from agent import combat
+from agent import combat, progression
 from agent.perception import mode
 
 
@@ -21,12 +21,26 @@ def test_lit_le_tour_et_les_points_d_action():
     assert combat.voyants(rouge) == (False, 0)
 
 
-def test_attaque_les_vivants_hostiles_seulement():
-    vus = [("centre", 400, 190, "You see: Cave Rat."),
-           ("centre", 330, 250, "You see a dead: Cave Rat."),
-           ("centre", 250, 190, "You see the remains of: Cave Rat."),
-           ("centre", 300, 150, "You see Katrina.")]
-    assert combat.ennemis(vus) == [(400, 190)]
+def test_repere_le_contour_et_ignore_le_sang():
+    image = Image.new("RGB", (640, 480), (20, 20, 25))
+    for n, x in enumerate(range(400, 422)):  # anneau aux rouges variés
+        teinte = (60 + 40 * (n % 3), 5, 5)
+        image.putpixel((x, 180), teinte)
+        image.putpixel((x, 196), teinte)
+    for y in range(181, 196):
+        image.putpixel((400, y), (100, 8, 8))
+        image.putpixel((421, y), (60, 5, 5))
+    image.paste((90, 0, 0), (200, 180, 225, 192))  # flaque de sang
+    assert combat.ennemis(image) == [(410, 188)]
+
+
+def test_compte_seulement_les_nouveaux_gains(tmp_path):
+    avant = "You earn 25 exp"
+    apres = "You earn 25 exp.\nYou are victorious in\ncombat, you earn 75 exp."
+    assert progression.gains(avant, apres) == [75]
+    fichier = tmp_path / "p.json"
+    progression.noter(25, fichier)
+    assert progression.noter(75, fichier) == 100
 
 
 def test_reconnait_le_viseur():

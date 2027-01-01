@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import combat, decision, objectifs, rencontres
+from . import combat, decision, objectifs, progression, rencontres
 from .perception import mode, normaliser, percevoir
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -189,6 +189,7 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
                 print(f"Déjà abordés : {', '.join(deja)} (data/rencontres.json)")
             but = objectifs.actif(connus)
             contexte["objectif_en_cours"] = but
+            contexte["exp_gagnee"] = progression.charger()["exp_gagnee"]
         actions = _selon_observation(_actions(mode_jeu), mode_jeu, nouveautes)
         actions = _sans_bavardage(actions, mode_jeu, cible)
         if cible:  # règle Python : le petit modèle préfère toujours explorer
@@ -225,6 +226,7 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         if resultat["strategie"].get("compteur", 0) >= 8:
             print("[ARRÊT] Huit essais sans progrès : inutile d'insister.", flush=True)
             break
+        print(f"[PROGRESSION] {progression.charger()['exp_gagnee']} exp gagnés au total")
         time.sleep(pause)
 
 

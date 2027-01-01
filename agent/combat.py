@@ -1,22 +1,19 @@
 """Combat au tour par tour : repérer l'ennemi, viser, frapper, passer son tour."""
 import argparse
 import math
-import re
 import time
 
 import numpy as np
 from PIL import Image
 
-from . import controle, sauvegarde
+from . import controle, progression, sauvegarde
 from .perception import mode, normaliser, percevoir
-from .silhouettes import insolites
 
 PERSONNAGE = (320, 190)
+REPOS = (590, 350)  # la souris attend là pour ne masquer aucun ennemi
 COUT_ATTAQUE = 3  # coup de couteau (« AP 3 » sous l'arme)
 PV_MINIMUM = 10
 DIODES = (318, 327, 336, 346, 355, 364, 373, 382, 391, 400)
-HOSTILE = re.compile(r"\b(rat|radscorpion|scorpion|raider)\b", re.IGNORECASE)
-MORT = re.compile(r"dead|remains", re.IGNORECASE)
 
 # Viseur rouge (mode attaque), relevé en jeu.
 VISEUR = (
@@ -46,7 +43,7 @@ def _rouge(image) -> np.ndarray:
     return (a[..., 0] > 140) & (a[..., 1] < 50) & (a[..., 2] < 50)
 
 
-def viseur_vu(image, x: int, y: int, marge: int = 8, seuil: float = 0.75) -> bool:
+def viseur_vu(image, x: int, y: int, marge: int = 4, seuil: float = 0.75) -> bool:
     """Le viseur est-il centré en (x, y), à `marge` pixels près ?"""
     forme = np.array([[c == "#" for c in ligne] for ligne in VISEUR])
     h, l = forme.shape
@@ -75,33 +72,42 @@ def voyants(image) -> tuple[bool, int]:
     return rouges < 5, verts
 
 
-def cibles_possibles(image, nombre: int = 8) -> list[tuple[int, int]]:
-    """Petites formes aux couleurs rares (un rat tient dans une case), proches d'abord."""
-    masque = insolites(image)[:360]
-    cases = masque.reshape(36, 10, 64, 10).mean(axis=(1, 3))
-    notes = []
-    for j, i in zip(*np.nonzero(cases >= 0.12)):
-        x, y = int(i) * 10 + 5, int(j) * 10 + 5
-        au_joueur = abs(x - 320) < 18 and -45 < y - 190 < 15
-        if 30 <= x < 610 and y >= 30 and not au_joueur:
-            notes.append((math.dist((x, y), PERSONNAGE), x, y))
-    points = []
-    for _, x, y in sorted(notes):
-        if all(abs(x - a) > 30 or abs(y - b) > 20 for a, b in points):
-            points.append((x, y))
-    return points[:nombre]
+def ennemis(image) -> list[tuple[int, int]]:
+    """Créatures entourées de rouge, les plus proches d'abord.
 
-
-def ennemis(vus: list) -> list[tuple[int, int]]:
-    """Parmi les survols (vue, x, y, phrase), les créatures hostiles vivantes."""
-    trouves = [(x, y) for _, x, y, p in vus if HOSTILE.search(p) and not MORT.search(p)]
+    Le contour a des rouges très variés ; le sang et les cadavres sont un aplat.
+    """
+    a = np.asarray(image.convert("RGB")).astype(int)[:378, :640]
+    r, v, b = a[..., 0], a[..., 1], a[..., 2]
+    rouge = (r > 50) & (r < 150) & (v < r * 0.4) & (b < r * 0.4)
+    reste = set(zip(*(c.tolist() for c in np.nonzero(rouge))))
+    trouves = []
+    while reste:
+        pile, forme = [reste.pop()], []
+        while pile:
+            y, x = pile.pop()
+            forme.append((y, x))
+            for dy in (-2, -1, 0, 1, 2):
+                for dx in (-2, -1, 0, 1, 2):
+                    voisin = (y + dy, x + dx)
+                    if voisin in reste:
+                        reste.remove(voisin)
+                        pile.append(voisin)
+        ys, xs = [p[0] for p in forme], [p[1] for p in forme]
+        h, l = max(ys) - min(ys) + 1, max(xs) - min(xs) + 1
+        if not (12 <= l <= 55 and 8 <= h <= 40 and len(forme) >= 30
+                and len(forme) <= 0.5 * h * l):  # un anneau, pas un aplat
+            continue
+        if np.std([r[p] for p in forme]) < 12:
+            continue
+        x, y = (min(xs) + max(xs)) // 2, (min(ys) + max(ys)) // 2
+        if math.dist((x, y), REPOS) > 25:  # le viseur au repos n'est pas un ennemi
+            trouves.append((x, y))
     return sorted(trouves, key=lambda c: math.dist(c, PERSONNAGE))
 
 
 def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
     """Vrai quand le combat est terminé ; faux s'il faut qu'un humain reprenne."""
-    from .survol import survoler
-
     ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
 
@@ -162,40 +168,52 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
             controle.clic_droit()
         return False
 
-    sans_ennemi = 0
+    sans_ennemi, averti = 0, False
+    precedent = percevoir(str(capture()))["messages"]
+
+    def compter(texte):
+        nonlocal precedent
+        for points in progression.gains(precedent, texte):
+            print(f"+{points} exp (total {progression.noter(points)})")
+        precedent = texte
+
     for _ in range(tours):
+        placer_souris(*REPOS)
         fichier = capture()
         image = normaliser(Image.open(fichier))
+        vue = percevoir(str(fichier))
+        compter(vue["messages"])
         if mode(image) != "combat":
             print("Combat terminé.")
             return True
-        pv = percevoir(str(fichier))["pv"]
-        if pv is not None and pv < PV_MINIMUM:
-            print(f"PV trop bas ({pv}) : reprenez la main.")
+        if vue["pv"] is None and not averti:
+            averti = True
+            print("PV illisibles : la sécurité des PV est inactive (apprendre les chiffres).")
+        if vue["pv"] is not None and vue["pv"] < PV_MINIMUM:
+            print(f"PV trop bas ({vue['pv']}) : reprenez la main.")
             return False
         a_nous, points = voyants(image)
         if not a_nous:
             time.sleep(2)
             continue
+        cibles = ennemis(image)
+        print(f"Ennemis vus : {cibles or 'aucun'} ; points d'action : {points}")
         agi = False
-        if points >= COUT_ATTAQUE:
-            vus = []
-            survoler(titre, cibles_possibles, vus=vus, modes=("combat",))
-            for cible in ennemis(vus):
+        if cibles and points >= COUT_ATTAQUE:
+            for cible in cibles[:3]:
                 print(f"Attaque en {cible}")
-                agi = frapper(cible) or approcher(cible)
+                agi = frapper(cible)
                 if agi:
-                    sans_ennemi = 0
                     break
-            if not agi:
-                sans_ennemi += 1
+            agi = agi or approcher(cibles[0])
+        sans_ennemi = 0 if cibles else sans_ennemi + 1
         if not agi:
             if sans_ennemi >= 2:
                 touche("Return", 2)  # refusé par le jeu s'il reste un ennemi proche
                 if mode(voir()) != "combat":
                     continue
             if sans_ennemi >= 5:
-                print("Aucun ennemi identifié : reprenez la main.")
+                print("Aucun ennemi visible : reprenez la main.")
                 return False
             touche("space", 3)  # fin de notre tour
     print("Combat trop long : reprenez la main.")
