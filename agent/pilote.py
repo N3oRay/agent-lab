@@ -255,19 +255,9 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
 
             print("[CHANGEMENT ZONE] Déclenchement du déplacement forcé.", flush=True)
 
-            direction = but.get("direction") if but else None
-            dialogue_direction = ""
-            if direction in ("nord", "sud"):
-                dialogue_direction = f"{but['qui']} se trouve au {direction}"
-            elif direction in ("est", "ouest"):
-                dialogue_direction = f"{but['qui']} se trouve à l'{direction}"
-
             bilan = changementzone.executer(
                 titre=titre,
                 ident=ident,
-                objectif=(f"trouver {but['qui']}" if but else "continuer l'exploration"),
-                dialogue=dialogue_direction,
-                url=url,
             )
 
             print(
