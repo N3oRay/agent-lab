@@ -64,8 +64,10 @@ def valider(data: dict) -> Voyage:
     if type_voyage == "direction":
         if direction not in DIRECTIONS:
             raise ValueError("Un voyage directionnel doit préciser nord, sud, est ou ouest")
-        if destination:
-            raise ValueError("Un voyage directionnel ne doit pas définir de lieu")
+        # Le modèle peut répéter le nom de la cible dans "destination".
+        # En mode directionnel, seul le cap pilote l'exploration :
+        # on neutralise donc ce champ plutôt que d'échouer inutilement.
+        destination = ""
     elif type_voyage == "lieu":
         if not destination:
             raise ValueError("Un voyage vers un lieu doit préciser destination")
@@ -109,7 +111,9 @@ RÈGLES :
   explicitement identifiable dans le contexte ou la liste des lieux connus.
 - Un personnage recherché n'est pas automatiquement un lieu : par exemple,
   « trouver Aradesh (sud) » signifie cible='Aradesh', type='direction',
-  direction='sud', destination=''.
+  direction='sud', destination=''. Le champ destination doit impérativement
+  rester vide en mode directionnel ; le nom de la personne recherchée va
+  uniquement dans cible.
 - Si un lieu connu correspond clairement à l'objectif, privilégie ce lieu.
 - Si aucune direction ni aucun lieu fiable n'est déterminable, choisis
   type='indetermine'. N'invente jamais une destination.
