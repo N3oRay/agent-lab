@@ -309,6 +309,7 @@ def executer(
             entree["clic_effectue"] = False
             print(f"[QUITTER LA ZONE] Clic annulé : {raison}", flush=True)
             sans_progres += 1
+            distance_precedente = None  # cette tentative n’a pas déplacé le personnage
             if sans_progres >= seuil_blocage:
                 return _declencher_secours(titre, ident, tentatives, journal_strategie)
             continue
