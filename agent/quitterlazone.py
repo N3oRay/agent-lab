@@ -153,12 +153,61 @@ def _lire_carte(ident: str, titre: str):
     return zone, joueur, sortie, brut, None
 
 
+def _viser_cible(cible, ident, zone, boite) -> tuple[bool, str]:
+    """Place le curseur Fallout et refuse tout clic non validé."""
+    _verifier_fenetre(ident)
+    sx, sy = controle.vers_ecran(*cible, boite, zone)
+    controle.xdotool("mousemove", str(sx), str(sy))
+    time.sleep(0.3)
+
+    def observer():
+        _verifier_fenetre(ident)
+        _, capture, _ = _observer("FALLOUT")
+        return controle.curseur(capture)
+
+    def deplacer(dx, dy):
+        controle.deplacer_souris(ident, dx, dy, recentrer=False)
+
+    place, position = controle.placer(
+        cible, observer, deplacer, controle.GAIN_SOURIS, controle.clic_droit
+    )
+    if not place:
+        return False, f"curseur_non_place:{position}"
+
+    _verifier_fenetre(ident)
+    _, capture, _ = _observer("FALLOUT")
+    etat = controle.type_curseur(capture)
+    print(
+        f"[QUITTER LA ZONE] validation curseur={etat} "
+        f"position={position} cible={cible}",
+        flush=True,
+    )
+    if etat != "accessible":
+        return False, f"destination_{etat}"
+
+    return True, "destination_accessible"
+
+
+def _double_cliquer(ident: str) -> None:
+    """Envoie les deux clics uniquement après validation du curseur."""
+    _verifier_fenetre(ident)
+    controle.xdotool("mousedown", "1")
+    time.sleep(0.12)
+    controle.xdotool("mouseup", "1")
+    time.sleep(0.25)
+    _verifier_fenetre(ident)
+    controle.xdotool("mousedown", "1")
+    time.sleep(0.12)
+    controle.xdotool("mouseup", "1")
+    time.sleep(0.4)
+
+
 def executer(
     titre: str = "FALLOUT",
     ident: str | None = None,
     maximum: int = 8,
 ) -> dict:
-    """Se dirige vers la sortie en changeant de cap après chaque absence de progrès."""
+    """Se dirige vers la sortie en validant chaque destination avant le clic."""
     if maximum < 1:
         raise ValueError("maximum doit être supérieur ou égal à 1")
     if ident is None:
@@ -171,9 +220,8 @@ def executer(
                 "tentatives": 0, "strategie": []}
 
     tentatives = 0
-    joueur_precedent = None
-    distance_precedente = None
     sans_progres = 0
+    distance_precedente = None
     journal_strategie = []
 
     for numero in range(1, maximum + 1):
@@ -199,13 +247,9 @@ def executer(
         distance_actuelle = float(np.linalg.norm(
             np.asarray(sortie, dtype=float) - np.asarray(joueur, dtype=float)
         ))
-        if joueur_precedent is not None:
-            if distance_precedente is not None and (
-                distance_actuelle < distance_precedente - PROGRES_MINIMUM
-            ):
+        if distance_precedente is not None:
+            if distance_actuelle < distance_precedente - PROGRES_MINIMUM:
                 sans_progres = 0
-                print("[QUITTER LA ZONE] Progrès détecté : retour au cap direct.",
-                      flush=True)
             else:
                 sans_progres += 1
 
@@ -215,7 +259,6 @@ def executer(
             return {"succes": False, "raison": "cible de déplacement invalide",
                     "tentatives": tentatives, "strategie": journal_strategie}
 
-        _verifier_fenetre(ident)
         boite = cadre(brut)
         entree = {
             "tentative": numero,
@@ -232,9 +275,18 @@ def executer(
             f"strategie_angle={angle:+} cible={cible}",
             flush=True,
         )
-        doubleclick.executer(cible, ident, zone, boite)
+
+        valide, raison = _viser_cible(cible, ident, zone, boite)
+        entree["validation"] = raison
+        if not valide:
+            entree["clic_effectue"] = False
+            print(f"[QUITTER LA ZONE] Clic annulé : {raison}", flush=True)
+            sans_progres += 1
+            continue
+
+        _double_cliquer(ident)
+        entree["clic_effectue"] = True
         tentatives += 1
-        joueur_precedent = joueur
         distance_precedente = distance_actuelle
         time.sleep(PAUSE_DEPLACEMENT)
 
