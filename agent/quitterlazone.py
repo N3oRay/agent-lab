@@ -175,7 +175,7 @@ def _viser_cible(cible, ident, zone, boite, titre) -> tuple[bool, str]:
         return False, f"curseur_non_place:{position}"
 
     _verifier_fenetre(ident)
-    _, capture, _ = _observer("FALLOUT")
+    _, capture, _ = _observer(titre)
     etat = controle.type_curseur(capture)
     print(
         f"[QUITTER LA ZONE] validation curseur={etat} "
