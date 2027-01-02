@@ -1,9 +1,8 @@
-"""Quitte une zone en rejoignant le marqueur orange de la carte.
+"""Quitte une zone Fallout avec une stratégie de déplacement adaptative (V2).
 
-La V1 utilise la calibration apprise par carte_jeu (déplacements écran -> carte),
-puis effectue des pas bornés vers la sortie. Elle ne confond pas un simple
-changement visuel avec une transition de zone : le succès reste non confirmé
-tant qu'un détecteur fiable de changement de lieu n'est pas disponible.
+Après chaque déplacement, la position du joueur est relue sur la carte.
+Si la distance à la sortie ne diminue pas, le prochain clic est orienté
+différemment au lieu de répéter la même cible.
 """
 from __future__ import annotations
 
@@ -25,6 +24,11 @@ RACINE = Path(__file__).resolve().parent.parent
 FICHIER_MATRICE = RACINE / "data" / "carte_jeu.json"
 ZONE_CARTE = (100, 35, 550, 340)
 PAUSE_DEPLACEMENT = 2.0
+
+# Si le déplacement direct ne produit aucun progrès, on explore des angles
+# alternatifs. Le dernier angle est volontairement opposé au cap direct.
+ANGLES_REPLI = (0, 30, -30, 60, -60, 90, -90, 135, -135, 180)
+PROGRES_MINIMUM = 2.0
 
 
 def detecter_sortie(image: Image.Image) -> tuple[int, int] | None:
@@ -73,8 +77,9 @@ def calculer_cible(
     sortie: tuple[int, int],
     matrice: np.ndarray,
     distance_max: float = 150.0,
+    angle_degres: float = 0.0,
 ) -> tuple[int, int] | None:
-    """Convertit un vecteur de carte en cible de clic dans la vue du jeu."""
+    """Convertit le cap carte en clic écran, avec un angle de repli optionnel."""
     matrice = np.asarray(matrice, dtype=float)
     if matrice.shape != (2, 2) or not np.isfinite(matrice).all():
         return None
@@ -92,13 +97,20 @@ def calculer_cible(
     distance = float(np.linalg.norm(delta_ecran))
     if distance < 1.0:
         return None
-    if distance > distance_max:
-        delta_ecran *= distance_max / distance
+    delta_ecran *= min(1.0, distance_max / distance)
+
+    angle = np.deg2rad(angle_degres)
+    rotation = np.array([
+        [np.cos(angle), -np.sin(angle)],
+        [np.sin(angle), np.cos(angle)],
+    ])
+    delta_ecran = rotation @ delta_ecran
 
     cible = np.rint(np.asarray(CENTRE, dtype=float) + delta_ecran).astype(int)
-    x = int(np.clip(cible[0], 35, 605))
-    y = int(np.clip(cible[1], 35, 345))
-    return (x, y) if tuple(cible) != CENTRE else None
+    cible[0] = np.clip(cible[0], 35, 605)
+    cible[1] = np.clip(cible[1], 35, 345)
+    resultat = (int(cible[0]), int(cible[1]))
+    return resultat if resultat != CENTRE else None
 
 
 def _observer(titre: str):
@@ -124,7 +136,7 @@ def _lire_carte(ident: str, titre: str):
 
     zone, brut, image = _observer(titre)
     if mode(image) != "carte":
-        return None, None, "ouverture_carte_non_confirmee"
+        return None, None, None, "ouverture_carte_non_confirmee"
 
     joueur = point_rouge(image)
     sortie = detecter_sortie(image)
@@ -137,8 +149,8 @@ def _lire_carte(ident: str, titre: str):
 
     _, _, retour = _observer(titre)
     if mode(retour) != "exploration":
-        return None, None, "fermeture_carte_non_confirmee"
-    return joueur, sortie, None
+        return None, None, None, "fermeture_carte_non_confirmee"
+    return joueur, sortie, brut, None
 
 
 def executer(
@@ -146,7 +158,7 @@ def executer(
     ident: str | None = None,
     maximum: int = 8,
 ) -> dict:
-    """Effectue des pas vers la sortie orange, sans prétendre confirmer la transition."""
+    """Se dirige vers la sortie en changeant de cap après chaque absence de progrès."""
     if maximum < 1:
         raise ValueError("maximum doit être supérieur ou égal à 1")
     if ident is None:
@@ -155,51 +167,91 @@ def executer(
 
     matrice = carte_jeu.transformation(carte_jeu.charger(FICHIER_MATRICE))
     if matrice is None:
-        return {"succes": False, "raison": "calibration carte/ecran insuffisante", "tentatives": 0}
+        return {"succes": False, "raison": "calibration carte/ecran insuffisante",
+                "tentatives": 0, "strategie": []}
 
     tentatives = 0
+    joueur_precedent = None
+    distance_precedente = None
+    sans_progres = 0
+    journal_strategie = []
+
     for numero in range(1, maximum + 1):
         _verifier_fenetre(ident)
-        zone, brut, vue = _observer(titre)
-        if mode(vue) == "mappemonde":
-            return {"succes": True, "raison": "mappemonde atteinte", "tentatives": tentatives}
-        if mode(vue) != "exploration":
-            return {"succes": False, "raison": f"mode initial non géré : {mode(vue)}",
-                    "tentatives": tentatives}
+        _, _, vue = _observer(titre)
+        etat = mode(vue)
+        if etat == "mappemonde":
+            return {"succes": True, "raison": "mappemonde atteinte",
+                    "tentatives": tentatives, "strategie": journal_strategie}
+        if etat != "exploration":
+            return {"succes": False, "raison": f"mode initial non géré : {etat}",
+                    "tentatives": tentatives, "strategie": journal_strategie}
 
-        joueur, sortie, erreur = _lire_carte(ident, titre)
+        joueur, sortie, brut, erreur = _lire_carte(ident, titre)
         if erreur:
-            return {"succes": False, "raison": erreur, "tentatives": tentatives}
+            return {"succes": False, "raison": erreur, "tentatives": tentatives,
+                    "strategie": journal_strategie}
         if joueur is None or sortie is None:
             return {"succes": False,
                     "raison": "joueur ou marqueur orange de sortie introuvable",
-                    "tentatives": tentatives}
+                    "tentatives": tentatives, "strategie": journal_strategie}
 
-        cible = calculer_cible(joueur, sortie, matrice)
+        distance_actuelle = float(np.linalg.norm(
+            np.asarray(sortie, dtype=float) - np.asarray(joueur, dtype=float)
+        ))
+        if joueur_precedent is not None:
+            if distance_precedente is not None and (
+                distance_actuelle < distance_precedente - PROGRES_MINIMUM
+            ):
+                sans_progres = 0
+                print("[QUITTER LA ZONE] Progrès détecté : retour au cap direct.",
+                      flush=True)
+            else:
+                sans_progres += 1
+
+        angle = ANGLES_REPLI[min(sans_progres, len(ANGLES_REPLI) - 1)]
+        cible = calculer_cible(joueur, sortie, matrice, angle_degres=angle)
         if cible is None:
             return {"succes": False, "raison": "cible de déplacement invalide",
-                    "tentatives": tentatives}
+                    "tentatives": tentatives, "strategie": journal_strategie}
 
         _verifier_fenetre(ident)
         boite = cadre(brut)
-        print(f"[QUITTER LA ZONE] {numero}/{maximum} joueur={joueur} "
-              f"sortie={sortie} cible={cible}", flush=True)
-        doubleclick.executer(cible, ident, zone, boite)
+        entree = {
+            "tentative": numero,
+            "joueur": joueur,
+            "sortie": sortie,
+            "distance_sortie": round(distance_actuelle, 2),
+            "angle": angle,
+            "cible": cible,
+        }
+        journal_strategie.append(entree)
+        print(
+            f"[QUITTER LA ZONE] {numero}/{maximum} joueur={joueur} "
+            f"sortie={sortie} distance={distance_actuelle:.1f} "
+            f"strategie_angle={angle:+} cible={cible}",
+            flush=True,
+        )
+        doubleclick.executer(cible, ident, _, boite)
         tentatives += 1
+        joueur_precedent = joueur
+        distance_precedente = distance_actuelle
         time.sleep(PAUSE_DEPLACEMENT)
 
         _, _, apres = _observer(titre)
         nouvel_etat = mode(apres)
         if nouvel_etat == "mappemonde":
-            return {"succes": True, "raison": "mappemonde atteinte", "tentatives": tentatives}
+            return {"succes": True, "raison": "mappemonde atteinte",
+                    "tentatives": tentatives, "strategie": journal_strategie}
         if nouvel_etat != "exploration":
             return {"succes": False, "raison": f"mode après déplacement : {nouvel_etat}",
-                    "tentatives": tentatives}
+                    "tentatives": tentatives, "strategie": journal_strategie}
 
     return {
         "succes": False,
-        "raison": "sortie approchée ; transition de zone non confirmée",
+        "raison": "maximum de tentatives atteint sans transition confirmée",
         "tentatives": tentatives,
+        "strategie": journal_strategie,
     }
 
 
