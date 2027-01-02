@@ -162,8 +162,8 @@ def _viser_cible(cible, ident, zone, boite, titre) -> tuple[bool, str]:
 
     def observer():
         _verifier_fenetre(ident)
-        _, capture, _ = _observer(titre)
-        return controle.curseur(capture)
+        _, brut, _ = _observer(titre)
+        return controle.curseur(brut)
 
     def deplacer(dx, dy):
         controle.deplacer_souris(ident, dx, dy, recentrer=False)
