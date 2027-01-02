@@ -1,145 +1,151 @@
-"""Rejoint une sortie orange repérée sur la carte de Fallout.
 
-V1 : la sortie est détectée sur la carte (Tab), puis la matrice apprise par
-agent.carte_jeu convertit le déplacement carte -> déplacement écran.
-La confirmation du changement de zone reste volontairement prudente.
-"""
+"""Déplacements progressifs pour tenter de rejoindre une autre zone de Fallout."""
+
 from __future__ import annotations
 
-import argparse
+import json
 import time
-from collections import deque
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
-from . import carte_jeu, controle
+from . import controle
 from .agents import doubleclick
-from .carte import CENTRE
-from .infos import point_rouge
-from .jouer import a_change
 from .perception import cadre, mode, normaliser
 
 
 RACINE = Path(__file__).resolve().parent.parent
-FICHIER_MATRICE = RACINE / "data" / "carte_jeu.json"
-PAUSE_DEPLACEMENT = 2.0
-ZONE_CARTE = (100, 35, 550, 340)
+FICHIER = RACINE / "data" / "changementzone.json"
+
+CENTRE = (320, 190)
+
+# Limites prudentes de la zone de jeu 640x480.
+# La partie située sous y=378 contient l'interface.
+BORDS = {
+    "cliquer_haut": (320, 35),
+    "cliquer_bas": (320, 345),
+    "cliquer_gauche": (40, 190),
+    "cliquer_droite": (600, 190),
+    "cliquer_haut_gauche": (40, 35),
+    "cliquer_haut_droite": (600, 35),
+    "cliquer_bas_gauche": (40, 345),
+    "cliquer_bas_droite": (600, 345),
+}
+
+DIRECTIONS = tuple(BORDS)
+
+# Chaque niveau rapproche progressivement le clic du bord.
+NIVEAUX = (0.40, 0.60, 0.78, 0.92, 1.0)
+
+PAUSE_DEPLACEMENT = 1.5
 
 
-def detecter_sortie(image: Image.Image) -> tuple[int, int] | None:
-    """Retourne le centre de la sortie orange la plus à droite sur la carte.
-
-    Les coordonnées retournées sont dans le repère normalisé 640x480.
-    Les petits groupes isolés (moins de deux pixels) sont ignorés.
-    """
-    rgb = np.asarray(image.convert("RGB"), dtype=np.int16)
-    gauche, haut, droite, bas = ZONE_CARTE
-    zone = rgb[haut:bas, gauche:droite]
-    r, g, b = zone[..., 0], zone[..., 1], zone[..., 2]
-    masque = (r >= 170) & (g >= 65) & (g <= 205) & (b <= 105) & (r >= g * 1.25)
-    ys, xs = np.nonzero(masque)
-    if len(xs) < 2:
-        return None
-
-    restant = set(zip(xs.tolist(), ys.tolist()))
-    groupes = []
-    while restant:
-        depart = restant.pop()
-        groupe = [depart]
-        file = deque([depart])
-        while file:
-            x, y = file.popleft()
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    voisin = (x + dx, y + dy)
-                    if voisin in restant:
-                        restant.remove(voisin)
-                        groupe.append(voisin)
-                        file.append(voisin)
-        if len(groupe) >= 2:
-            groupes.append(groupe)
-
-    if not groupes:
-        return None
-
-    # L'utilisateur a identifié la sortie comme la zone orange à droite.
-    groupe = max(groupes, key=lambda points: (sum(x for x, _ in points) / len(points), len(points)))
-    x = round(gauche + sum(px for px, _ in groupe) / len(groupe))
-    y = round(haut + sum(py for _, py in groupe) / len(groupe))
-    return x, y
+def nouvel_etat() -> dict:
+    return {"niveau": 0, "direction": 0, "tentatives": 0}
 
 
-def calculer_destination(
-    position_joueur: tuple[int, int],
-    sortie: tuple[int, int],
-    matrice: np.ndarray,
-    distance_max: float = 180.0,
-) -> tuple[int, int] | None:
-    """Convertit le vecteur carte vers une cible écran bornée autour du joueur."""
-    matrice = np.asarray(matrice, dtype=float)
-    if matrice.shape != (2, 2) or not np.isfinite(matrice).all():
-        return None
-    if abs(float(np.linalg.det(matrice))) < 1e-8:
-        return None
+def charger() -> dict:
+    """Charge la progression des déplacements."""
+    if not FICHIER.exists():
+        return nouvel_etat()
 
-    delta_carte = np.asarray(sortie, dtype=float) - np.asarray(position_joueur, dtype=float)
     try:
-        delta_ecran = np.linalg.solve(matrice, delta_carte)
-    except np.linalg.LinAlgError:
-        return None
+        data = json.loads(FICHIER.read_text(encoding="utf-8"))
 
-    if not np.isfinite(delta_ecran).all():
-        return None
-    distance = float(np.linalg.norm(delta_ecran))
-    if distance < 1:
-        return CENTRE
-    if distance > distance_max:
-        delta_ecran *= distance_max / distance
-
-    cible = np.rint(np.asarray(CENTRE, dtype=float) + delta_ecran).astype(int)
-    x = int(np.clip(cible[0], 25, 615))
-    y = int(np.clip(cible[1], 25, 355))
-    if (x, y) == CENTRE:
-        return None
-    return x, y
+        return {
+            "niveau": min(
+                max(0, int(data.get("niveau", 0))),
+                len(NIVEAUX) - 1,
+            ),
+            "direction": max(0, int(data.get("direction", 0)))
+            % len(DIRECTIONS),
+            "tentatives": max(0, int(data.get("tentatives", 0))),
+        }
+    except (OSError, ValueError, TypeError):
+        return nouvel_etat()
 
 
-def _observer(titre: str):
+def enregistrer(etat: dict) -> None:
+    """Enregistre la progression de manière atomique."""
+    FICHIER.parent.mkdir(parents=True, exist_ok=True)
+
+    temporaire = FICHIER.with_suffix(".json.tmp")
+    temporaire.write_text(
+        json.dumps(etat, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    temporaire.replace(FICHIER)
+
+
+def verifier_fenetre(ident: str) -> None:
+    """Vérifie que Fallout est toujours la fenêtre active."""
+    if controle.xdotool("getactivewindow") != ident:
+        raise RuntimeError("Fallout n'est plus actif.")
+
+
+def observer(titre: str):
+    """Retourne la fenêtre, la capture brute et le mode détecté."""
     _, zone = controle.trouver_fenetre(titre)
     chemin = controle.capturer(zone, "changementzone")
+
     with Image.open(chemin) as image:
         brut = image.copy()
-    return zone, brut, normaliser(brut)
+
+    image_jeu = normaliser(brut)
+    return zone, brut, mode(image_jeu)
 
 
-def _verifier_fenetre(ident: str) -> None:
-    if controle.xdotool("getactivewindow") != ident:
-        raise RuntimeError("Fallout n'est plus la fenêtre active.")
+def recentrer(ident: str, titre: str):
+    """Recentre la vue sur le personnage."""
+    verifier_fenetre(ident)
+
+    controle.xdotool("keydown", "Home")
+    time.sleep(0.1)
+    controle.xdotool("keyup", "Home")
+    time.sleep(1)
+
+    return observer(titre)
 
 
-def _carte(ident: str, titre: str):
-    """Ouvre la carte, lit joueur et sortie, puis la referme."""
-    _verifier_fenetre(ident)
-    controle.xdotool("keydown", "Tab")
-    time.sleep(0.15)
-    controle.xdotool("keyup", "Tab")
-    time.sleep(1.0)
+def destination(direction: str, niveau: int) -> tuple[int, int]:
+    """Calcule une destination progressivement plus éloignée."""
+    bord = BORDS[direction]
+    facteur = NIVEAUX[min(niveau, len(NIVEAUX) - 1)]
 
-    zone, brut, image = _observer(titre)
-    if mode(image) != "carte":
-        return zone, brut, None, None
+    x = round(CENTRE[0] + (bord[0] - CENTRE[0]) * facteur)
+    y = round(CENTRE[1] + (bord[1] - CENTRE[1]) * facteur)
 
-    joueur = point_rouge(image)
-    sortie = detecter_sortie(image)
+    return x, y
 
-    _verifier_fenetre(ident)
-    controle.xdotool("keydown", "Tab")
-    time.sleep(0.15)
-    controle.xdotool("keyup", "Tab")
-    time.sleep(0.8)
-    return zone, brut, joueur, sortie
+
+def prochaine_tentative(etat: dict):
+    """Retourne la prochaine direction et sa destination."""
+    niveau = min(etat["niveau"], len(NIVEAUX) - 1)
+    direction = etat["direction"] % len(DIRECTIONS)
+
+    nom = DIRECTIONS[direction]
+    cible = destination(nom, niveau)
+
+    return nom, cible
+
+
+def avancer(etat: dict) -> None:
+    """Passe à la direction suivante puis augmente progressivement la distance."""
+    etat["direction"] += 1
+
+    if etat["direction"] >= len(DIRECTIONS):
+        etat["direction"] = 0
+
+        if etat["niveau"] < len(NIVEAUX) - 1:
+            etat["niveau"] += 1
+            print(
+                f"[CHANGEMENT ZONE] Distance augmentée : "
+                f"niveau {etat['niveau'] + 1}/{len(NIVEAUX)}",
+                flush=True,
+            )
+
+    etat["tentatives"] += 1
+    enregistrer(etat)
 
 
 def executer(
@@ -147,99 +153,89 @@ def executer(
     ident: str | None = None,
     maximum: int = 8,
 ) -> dict:
-    """Avance progressivement vers la sortie orange de la carte."""
+    """Effectue des double-clics progressivement plus éloignés."""
+
     if maximum < 1:
         raise ValueError("maximum doit être supérieur ou égal à 1")
 
     if ident is None:
         ident, _ = controle.trouver_fenetre(titre)
+
     controle.activer(ident)
 
-    echantillons = carte_jeu.charger(FICHIER_MATRICE)
-    matrice = carte_jeu.transformation(echantillons)
-    if matrice is None:
-        return {
-            "succes": False,
-            "raison": "calibration carte/ecran insuffisante",
-            "tentatives": 0,
-        }
+    etat = charger()
+    tentatives_session = 0
 
-    tentatives = 0
-    for numero in range(1, maximum + 1):
-        _verifier_fenetre(ident)
-        zone, avant_brut, avant = _observer(titre)
-        etat = mode(avant)
-        if etat != "exploration":
+    print(
+        f"[CHANGEMENT ZONE] niveau={etat['niveau'] + 1} "
+        f"direction={etat['direction']}",
+        flush=True,
+    )
+
+    for _ in range(maximum):
+        verifier_fenetre(ident)
+
+        zone, brut, mode_actuel = recentrer(ident, titre)
+
+        if mode_actuel != "exploration":
             return {
                 "succes": False,
-                "raison": f"mode initial non géré : {etat}",
-                "tentatives": tentatives,
+                "raison": f"mode non géré : {mode_actuel}",
+                "tentatives": tentatives_session,
+                "niveau": etat["niveau"] + 1,
             }
 
-        zone, brut_carte, joueur, sortie = _carte(ident, titre)
-        if joueur is None or sortie is None:
-            return {
-                "succes": False,
-                "raison": "position du joueur ou sortie orange introuvable sur la carte",
-                "tentatives": tentatives,
-            }
+        direction, cible = prochaine_tentative(etat)
 
-        cible = calculer_destination(joueur, sortie, matrice)
-        if cible is None:
-            return {
-                "succes": False,
-                "raison": "conversion carte/ecran impossible",
-                "tentatives": tentatives,
-            }
-
-        # La carte a été refermée : vérifier que l'on est bien revenu en jeu.
-        zone, vue, apres_fermeture = _observer(titre)
-        if mode(apres_fermeture) != "exploration":
-            return {
-                "succes": False,
-                "raison": f"fermeture de carte non confirmée : {mode(apres_fermeture)}",
-                "tentatives": tentatives,
-            }
-
-        _verifier_fenetre(ident)
-        boite = cadre(vue)
         print(
-            f"[CHANGEMENT ZONE] essai {numero}/{maximum} "
-            f"joueur={joueur} sortie={sortie} cible={cible}",
+            f"[CHANGEMENT ZONE] "
+            f"niveau={etat['niveau'] + 1}/{len(NIVEAUX)} "
+            f"direction={direction} cible={cible}",
             flush=True,
         )
+
+        verifier_fenetre(ident)
+
+        # Important : cadre calculé sur la capture brute,
+        # et non sur l'image normalisée.
+        boite = cadre(brut)
+
         doubleclick.executer(cible, ident, zone, boite)
-        tentatives += 1
+
+        tentatives_session += 1
+
+        # On mémorise immédiatement la tentative pour ne pas
+        # recommencer la même direction au prochain déclenchement.
+        avancer(etat)
+
         time.sleep(PAUSE_DEPLACEMENT)
 
-        _, _, apres = _observer(titre)
-        nouveau_mode = mode(apres)
+        _, _, nouveau_mode = observer(titre)
+
         if nouveau_mode != "exploration":
+            print(
+                f"[CHANGEMENT ZONE] Mode détecté après le clic : "
+                f"{nouveau_mode}. Changement de zone non confirmé.",
+                flush=True,
+            )
+
             return {
                 "succes": False,
                 "raison": f"mode après déplacement : {nouveau_mode}",
-                "tentatives": tentatives,
+                "tentatives": tentatives_session,
+                "niveau": etat["niveau"] + 1,
             }
-
-        # Un déplacement visuel ne prouve pas à lui seul un changement de zone.
-        if not a_change(avant, apres):
-            print("[CHANGEMENT ZONE] aucun déplacement visuel confirmé", flush=True)
 
     return {
         "succes": False,
-        "raison": "sortie approchée, changement de zone non confirmé",
-        "tentatives": tentatives,
+        "raison": "déplacements effectués, changement de zone non confirmé",
+        "tentatives": tentatives_session,
+        "niveau": etat["niveau"] + 1,
+        "direction": etat["direction"],
+        "total_tentatives": etat["tentatives"],
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(prog="agent.changementzone")
-    parser.add_argument("--maximum", type=int, default=8)
-    parser.add_argument("--titre", default="FALLOUT")
-    args = parser.parse_args()
-    bilan = executer(args.titre, maximum=args.maximum)
-    print("Bilan :", bilan)
-
-
 if __name__ == "__main__":
-    main()
+    bilan = executer()
+    print("Bilan :", bilan)
