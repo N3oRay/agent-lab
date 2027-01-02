@@ -153,7 +153,7 @@ def _lire_carte(ident: str, titre: str):
     return zone, joueur, sortie, brut, None
 
 
-def _viser_cible(cible, ident, zone, boite) -> tuple[bool, str]:
+def _viser_cible(cible, ident, zone, boite, titre) -> tuple[bool, str]:
     """Place le curseur Fallout et refuse tout clic non validé."""
     _verifier_fenetre(ident)
     sx, sy = controle.vers_ecran(*cible, boite, zone)
@@ -162,7 +162,7 @@ def _viser_cible(cible, ident, zone, boite) -> tuple[bool, str]:
 
     def observer():
         _verifier_fenetre(ident)
-        _, capture, _ = _observer("FALLOUT")
+        _, capture, _ = _observer(titre)
         return controle.curseur(capture)
 
     def deplacer(dx, dy):
@@ -276,7 +276,7 @@ def executer(
             flush=True,
         )
 
-        valide, raison = _viser_cible(cible, ident, zone, boite)
+        valide, raison = _viser_cible(cible, ident, zone, boite, titre)
         entree["validation"] = raison
         if not valide:
             entree["clic_effectue"] = False
