@@ -49,3 +49,54 @@ def test_calculer_cible_conserve_la_limite_de_distance_apres_rotation():
     cible = calculer_cible((0, 0), (1000, 0), np.eye(2), distance_max=100,
                            angle_degres=90)
     assert cible == (320, 290)
+
+
+def test_v3_refuse_un_clic_si_le_curseur_est_inaccessible(monkeypatch):
+    from agent import quitterlazone
+
+    appels = []
+    monkeypatch.setattr(quitterlazone, "_verifier_fenetre", lambda ident: None)
+    monkeypatch.setattr(quitterlazone.controle, "vers_ecran",
+                        lambda x, y, boite, zone: (100, 100))
+    monkeypatch.setattr(quitterlazone.controle, "xdotool",
+                        lambda *args: appels.append(args) or "")
+    monkeypatch.setattr(quitterlazone.time, "sleep", lambda secondes: None)
+    monkeypatch.setattr(quitterlazone, "_observer",
+                        lambda titre: ({}, Image.new("RGB", (640, 480)), None))
+    monkeypatch.setattr(quitterlazone.controle, "curseur", lambda image: (320, 190))
+    monkeypatch.setattr(quitterlazone.controle, "placer",
+                        lambda *args: (True, (320, 190)))
+    monkeypatch.setattr(quitterlazone.controle, "type_curseur",
+                        lambda image: "inaccessible")
+
+    valide, raison = quitterlazone._viser_cible(
+        (320, 190), "123", {}, (0, 0, 640, 480), "FALLOUT"
+    )
+
+    assert not valide
+    assert raison == "destination_inaccessible"
+    assert not any(args[:2] == ("mousedown", "1") for args in appels)
+
+
+def test_v3_accepte_une_destination_accessible(monkeypatch):
+    from agent import quitterlazone
+
+    monkeypatch.setattr(quitterlazone, "_verifier_fenetre", lambda ident: None)
+    monkeypatch.setattr(quitterlazone.controle, "vers_ecran",
+                        lambda x, y, boite, zone: (100, 100))
+    monkeypatch.setattr(quitterlazone.controle, "xdotool", lambda *args: "")
+    monkeypatch.setattr(quitterlazone.time, "sleep", lambda secondes: None)
+    monkeypatch.setattr(quitterlazone, "_observer",
+                        lambda titre: ({}, Image.new("RGB", (640, 480)), None))
+    monkeypatch.setattr(quitterlazone.controle, "curseur", lambda image: (320, 190))
+    monkeypatch.setattr(quitterlazone.controle, "placer",
+                        lambda *args: (True, (320, 190)))
+    monkeypatch.setattr(quitterlazone.controle, "type_curseur",
+                        lambda image: "accessible")
+
+    valide, raison = quitterlazone._viser_cible(
+        (320, 190), "123", {}, (0, 0, 640, 480), "FALLOUT"
+    )
+
+    assert valide
+    assert raison == "destination_accessible"
