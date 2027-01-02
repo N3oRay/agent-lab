@@ -3,8 +3,8 @@
     "parle": true,
     "essais": 1,
     "vu_en": [
-      0,
-      0
+      -704,
+      264
     ],
     "direction": "ouest"
   },
@@ -12,9 +12,9 @@
     "parle": true,
     "essais": 1,
     "vu_en": [
-      0,
-      0
+      -704,
+      264
     ],
-    "direction": "nord-est"
+    "direction": "nord"
   }
 }

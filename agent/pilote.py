@@ -232,9 +232,26 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
             rencontres.noter(cible["nom"], parle=bool(resultat.get("succes")),
                              essais=fiche.get("essais", 0) + 1)
         details = resultat.get("details")
+
         if isinstance(details, dict) and details.get("raison") == "combat engagé":
             # Être attaqué n'est pas un échec de l'exploration.
-            resultat["strategie"] = {"type": "combat", "compteur": 0}
+            resultat["strategie"] = {
+                "type": "combat",
+                "compteur": 0,
+            }
+
+        elif (
+            choix.action == "explore"
+            and isinstance(details, dict)
+            and details.get("raison") == "exploration jugée suffisante"
+        ):
+            # Décision terminale de l'évaluateur : ne pas compter cela
+            # comme un échec de progression et ne pas relancer l'exploration.
+            resultat["strategie"] = {
+                "type": "exploration_terminee",
+                "compteur": 0,
+            }
+
         else:
             resultat["strategie"] = strategie.noter(choix, resultat)
         entree = {
@@ -243,11 +260,30 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         }
         historique.append(entree)
         print("[RÉSULTAT] " + json.dumps(resultat, ensure_ascii=False), flush=True)
+        if resultat["strategie"].get("type") == "exploration_terminee":
+            print(
+                "[ARRÊT] L'évaluateur considère l'exploration suffisamment approfondie.",
+                flush=True,
+            )
+            break
         if not resultat.get("succes") and resultat.get("erreur"):
             print("[AVERTISSEMENT] " + resultat["erreur"], flush=True)
         if resultat["strategie"].get("compteur", 0) >= 8:
-            print("[ARRÊT] Huit essais sans progrès : inutile d'insister.", flush=True)
-            break
+            from . import changementzone
+
+            print("[CHANGEMENT ZONE] Déclenchement du déplacement forcé.", flush=True)
+
+            bilan = changementzone.executer(
+                titre=titre,
+                ident=ident,
+            )
+
+            print(
+                "[CHANGEMENT ZONE] " + json.dumps(bilan, ensure_ascii=False),
+                flush=True,
+            )
+
+            strategie.reinitialiser_echecs("exploration")
         print(f"[PROGRESSION] {progression.charger()['exp_gagnee']} exp gagnés au total")
         time.sleep(pause)
 
