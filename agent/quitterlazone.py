@@ -264,10 +264,16 @@ def executer(
         if erreur:
             return {"succes": False, "raison": erreur, "tentatives": tentatives,
                     "strategie": journal_strategie}
-        if joueur is None or sortie is None:
-            return {"succes": False,
-                    "raison": "joueur ou marqueur orange de sortie introuvable",
+        if joueur is None:
+            return {"succes": False, "raison": "position_joueur_introuvable",
                     "tentatives": tentatives, "strategie": journal_strategie}
+        if sortie is None:
+            print(
+                "[QUITTER LA ZONE] aucune sortie détectable sur la carte : "
+                "activation de la stratégie de secours",
+                flush=True,
+            )
+            return _declencher_secours(titre, ident, tentatives, journal_strategie)
 
         distance_actuelle = float(np.linalg.norm(
             np.asarray(sortie, dtype=float) - np.asarray(joueur, dtype=float)

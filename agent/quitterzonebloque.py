@@ -43,15 +43,28 @@ def mesurer_progres(
 
 
 def _lire_joueur(ident: str, titre: str):
-    """Lit uniquement la position du joueur ; aucune sortie n'est supposée."""
+    """Lit le joueur sur le scanner sans dépendre d'un marqueur de sortie."""
     from . import quitterlazone
+    from .infos import point_rouge
 
-    zone, joueur, _sortie, brut, erreur = quitterlazone._lire_carte(ident, titre)
-    if erreur:
-        return None, None, erreur
-    if joueur is None:
-        return zone, None, "position_joueur_introuvable"
-    return zone, joueur, None
+    quitterlazone._verifier_fenetre(ident)
+    controle.xdotool("keydown", "Tab")
+    time.sleep(0.12)
+    controle.xdotool("keyup", "Tab")
+    time.sleep(1.0)
+    try:
+        zone, brut, image = quitterlazone._observer(titre)
+        if mode(image) != "carte":
+            return zone, None, "ouverture_carte_non_confirmee"
+        joueur = point_rouge(image)
+        return zone, joueur, None if joueur is not None else "position_joueur_introuvable"
+    finally:
+        # Toujours refermer le scanner, même si la détection échoue.
+        quitterlazone._verifier_fenetre(ident)
+        controle.xdotool("keydown", "Tab")
+        time.sleep(0.12)
+        controle.xdotool("keyup", "Tab")
+        time.sleep(0.8)
 
 
 def executer(
@@ -71,7 +84,6 @@ def executer(
 
     historique = []
     index_action = 0
-    derniere_action = None
     deplacements = 0
 
     for numero in range(1, maximum + 1):
@@ -107,7 +119,7 @@ def executer(
                 "strategie": historique,
             }
 
-        action = derniere_action or ACTIONS[index_action % len(ACTIONS)]
+        action = ACTIONS[index_action % len(ACTIONS)]
         cible = jouer.CIBLES[action]
         entree = {
             "tentative": numero,
@@ -123,7 +135,6 @@ def executer(
         if not valide:
             entree["deplacement_confirme"] = False
             entree["raison"] = "destination_non_accessible"
-            derniere_action = None
             index_action += 1
             print(
                 f"[QUITTER ZONE BLOQUE] {numero}/{maximum} "
@@ -164,12 +175,11 @@ def executer(
             flush=True,
         )
 
+        # Balayage déterministe : on teste chaque direction au lieu de
+        # répéter indéfiniment celle qui produit simplement un déplacement.
+        index_action += 1
         if progresse:
             deplacements += 1
-            derniere_action = action
-        else:
-            derniere_action = None
-            index_action += 1
 
     return {
         "succes": False,
