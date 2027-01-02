@@ -152,8 +152,18 @@ def executer(
     titre: str = "FALLOUT",
     ident: str | None = None,
     maximum: int = 8,
+    objectif: str = "continuer l'exploration",
+    dialogue: str = "",
+    url: str = "http://127.0.0.1:8090",
 ) -> dict:
-    """Effectue des double-clics progressivement plus éloignés."""
+    """Orchestre le changement de zone : quitter, puis choisir et cliquer une direction.
+
+    Le module reste le point d'entrée appelé par pilote.py. Il délègue d'abord
+    la sortie de la zone à agent.quitterlazone, puis la navigation cardinale
+    à agent.voyagerzone. Le succès du clic ne prouve pas à lui seul une
+    transition de zone : les deux bilans sont conservés séparément.
+    """
+    from . import quitterlazone, voyagerzone
 
     if maximum < 1:
         raise ValueError("maximum doit être supérieur ou égal à 1")
@@ -161,80 +171,44 @@ def executer(
     if ident is None:
         ident, _ = controle.trouver_fenetre(titre)
 
-    controle.activer(ident)
-
-    etat = charger()
-    tentatives_session = 0
-
+    print("[CHANGEMENT ZONE] Étape 1/2 : quitter la zone.", flush=True)
+    bilan_sortie = quitterlazone.executer(
+        titre=titre,
+        ident=ident,
+        maximum=maximum,
+    )
     print(
-        f"[CHANGEMENT ZONE] niveau={etat['niveau'] + 1} "
-        f"direction={etat['direction']}",
+        "[CHANGEMENT ZONE] Bilan quitterlazone : "
+        + json.dumps(bilan_sortie, ensure_ascii=False),
         flush=True,
     )
 
-    for _ in range(maximum):
-        verifier_fenetre(ident)
-
-        zone, brut, mode_actuel = recentrer(ident, titre)
-
-        if mode_actuel != "exploration":
-            return {
-                "succes": False,
-                "raison": f"mode non géré : {mode_actuel}",
-                "tentatives": tentatives_session,
-                "niveau": etat["niveau"] + 1,
-            }
-
-        direction, cible = prochaine_tentative(etat)
-
-        print(
-            f"[CHANGEMENT ZONE] "
-            f"niveau={etat['niveau'] + 1}/{len(NIVEAUX)} "
-            f"direction={direction} cible={cible}",
-            flush=True,
+    print("[CHANGEMENT ZONE] Étape 2/2 : voyager dans la direction de l'objectif.", flush=True)
+    try:
+        bilan_voyage = voyagerzone.executer(
+            {"objectif": objectif, "dialogue": dialogue},
+            titre=titre,
+            url=url,
         )
+    except (OSError, ValueError, RuntimeError) as erreur:
+        bilan_voyage = {
+            "action": "indetermine",
+            "clique_effectue": False,
+            "raison": f"voyagerzone n'a pas pu agir : {erreur}",
+        }
 
-        verifier_fenetre(ident)
-
-        # Important : cadre calculé sur la capture brute,
-        # et non sur l'image normalisée.
-        boite = cadre(brut)
-
-        doubleclick.executer(cible, ident, zone, boite)
-
-        tentatives_session += 1
-
-        # On mémorise immédiatement la tentative pour ne pas
-        # recommencer la même direction au prochain déclenchement.
-        avancer(etat)
-
-        time.sleep(PAUSE_DEPLACEMENT)
-
-        _, _, nouveau_mode = observer(titre)
-
-        if nouveau_mode != "exploration":
-            print(
-                f"[CHANGEMENT ZONE] Mode détecté après le clic : "
-                f"{nouveau_mode}. Changement de zone non confirmé.",
-                flush=True,
-            )
-
-            return {
-                "succes": False,
-                "raison": f"mode après déplacement : {nouveau_mode}",
-                "tentatives": tentatives_session,
-                "niveau": etat["niveau"] + 1,
-            }
+    print(
+        "[CHANGEMENT ZONE] Bilan voyagerzone : "
+        + json.dumps(bilan_voyage, ensure_ascii=False),
+        flush=True,
+    )
 
     return {
-        "succes": False,
-        "raison": "déplacements effectués, changement de zone non confirmé",
-        "tentatives": tentatives_session,
-        "niveau": etat["niveau"] + 1,
-        "direction": etat["direction"],
-        "total_tentatives": etat["tentatives"],
+        "succes": bool(bilan_voyage.get("clique_effectue")),
+        "quitterlazone": bilan_sortie,
+        "voyagerzone": bilan_voyage,
+        "transition_confirmee": False,
     }
-
 
 if __name__ == "__main__":
     bilan = executer()
