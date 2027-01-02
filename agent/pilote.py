@@ -239,19 +239,6 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
                 "type": "combat",
                 "compteur": 0,
             }
-
-        elif (
-            choix.action == "explore"
-            and isinstance(details, dict)
-            and details.get("raison") == "exploration jugée suffisante"
-        ):
-            # Décision terminale de l'évaluateur : ne pas compter cela
-            # comme un échec de progression et ne pas relancer l'exploration.
-            resultat["strategie"] = {
-                "type": "exploration_terminee",
-                "compteur": 0,
-            }
-
         else:
             resultat["strategie"] = strategie.noter(choix, resultat)
         entree = {
@@ -260,12 +247,7 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         }
         historique.append(entree)
         print("[RÉSULTAT] " + json.dumps(resultat, ensure_ascii=False), flush=True)
-        if resultat["strategie"].get("type") == "exploration_terminee":
-            print(
-                "[ARRÊT] L'évaluateur considère l'exploration suffisamment approfondie.",
-                flush=True,
-            )
-            break
+
         if not resultat.get("succes") and resultat.get("erreur"):
             print("[AVERTISSEMENT] " + resultat["erreur"], flush=True)
         if resultat["strategie"].get("compteur", 0) >= 8:

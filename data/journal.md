@@ -23,3 +23,4 @@
 - You see: Cave Wall.
 - You see: Pillar.
 - You see: Weed.
+- You see: Dog.

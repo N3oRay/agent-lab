@@ -1,10 +1,6 @@
 
-"""Déplacement forcé pour tenter de rejoindre une autre zone de Fallout.
+"""Déplacements progressifs pour tenter de rejoindre une autre zone de Fallout."""
 
-Le module effectue des double-clics dans des directions progressivement
-plus éloignées du personnage. Les tentatives sont mémorisées afin de ne
-pas recommencer systématiquement le même parcours.
-"""
 from __future__ import annotations
 
 import json
@@ -15,49 +11,58 @@ from PIL import Image
 
 from . import controle
 from .agents import doubleclick
-from .jouer import CIBLES
-from .perception import mode, normaliser
+from .perception import cadre, mode, normaliser
 
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHIER = RACINE / "data" / "changementzone.json"
 
-# Centre de l'écran de jeu après recentrage avec Home.
 CENTRE = (320, 190)
 
-# Directions de déplacement, du plus proche au plus éloigné.
-DIRECTIONS = (
-    "cliquer_haut",
-    "cliquer_bas",
-    "cliquer_gauche",
-    "cliquer_droite",
-    "cliquer_haut_gauche",
-    "cliquer_haut_droite",
-    "cliquer_bas_gauche",
-    "cliquer_bas_droite",
-)
+# Limites prudentes de la zone de jeu 640x480.
+# La partie située sous y=378 contient l'interface.
+BORDS = {
+    "cliquer_haut": (320, 35),
+    "cliquer_bas": (320, 345),
+    "cliquer_gauche": (40, 190),
+    "cliquer_droite": (600, 190),
+    "cliquer_haut_gauche": (40, 35),
+    "cliquer_haut_droite": (600, 35),
+    "cliquer_bas_gauche": (40, 345),
+    "cliquer_bas_droite": (600, 345),
+}
 
-# Distances successives depuis le personnage.
-NIVEAUX = (0.55, 0.75, 0.90, 1.0)
+DIRECTIONS = tuple(BORDS)
+
+# Chaque niveau rapproche progressivement le clic du bord.
+NIVEAUX = (0.40, 0.60, 0.78, 0.92, 1.0)
 
 PAUSE_DEPLACEMENT = 1.5
 
 
+def nouvel_etat() -> dict:
+    return {"niveau": 0, "direction": 0, "tentatives": 0}
+
+
 def charger() -> dict:
-    """Charge la progression des tentatives."""
+    """Charge la progression des déplacements."""
     if not FICHIER.exists():
-        return {"niveau": 0, "direction": 0, "tentatives": 0}
+        return nouvel_etat()
 
     try:
         data = json.loads(FICHIER.read_text(encoding="utf-8"))
 
         return {
-            "niveau": max(0, int(data.get("niveau", 0))),
-            "direction": max(0, int(data.get("direction", 0))),
+            "niveau": min(
+                max(0, int(data.get("niveau", 0))),
+                len(NIVEAUX) - 1,
+            ),
+            "direction": max(0, int(data.get("direction", 0)))
+            % len(DIRECTIONS),
             "tentatives": max(0, int(data.get("tentatives", 0))),
         }
     except (OSError, ValueError, TypeError):
-        return {"niveau": 0, "direction": 0, "tentatives": 0}
+        return nouvel_etat()
 
 
 def enregistrer(etat: dict) -> None:
@@ -73,21 +78,21 @@ def enregistrer(etat: dict) -> None:
 
 
 def verifier_fenetre(ident: str) -> None:
-    """Vérifie que Fallout est toujours au premier plan."""
+    """Vérifie que Fallout est toujours la fenêtre active."""
     if controle.xdotool("getactivewindow") != ident:
         raise RuntimeError("Fallout n'est plus actif.")
 
 
 def observer(titre: str):
-    """Capture l'écran et retourne son mode actuel."""
+    """Retourne la fenêtre, la capture brute et le mode détecté."""
     _, zone = controle.trouver_fenetre(titre)
-
     chemin = controle.capturer(zone, "changementzone")
 
     with Image.open(chemin) as image:
-        capture = normaliser(image.copy())
+        brut = image.copy()
 
-    return zone, capture, mode(capture)
+    image_jeu = normaliser(brut)
+    return zone, brut, mode(image_jeu)
 
 
 def recentrer(ident: str, titre: str):
@@ -97,25 +102,24 @@ def recentrer(ident: str, titre: str):
     controle.xdotool("keydown", "Home")
     time.sleep(0.1)
     controle.xdotool("keyup", "Home")
-
     time.sleep(1)
 
     return observer(titre)
 
 
 def destination(direction: str, niveau: int) -> tuple[int, int]:
-    """Calcule une destination de plus en plus éloignée du personnage."""
-    cible = CIBLES[direction]
+    """Calcule une destination progressivement plus éloignée."""
+    bord = BORDS[direction]
     facteur = NIVEAUX[min(niveau, len(NIVEAUX) - 1)]
 
-    x = round(CENTRE[0] + (cible[0] - CENTRE[0]) * facteur)
-    y = round(CENTRE[1] + (cible[1] - CENTRE[1]) * facteur)
+    x = round(CENTRE[0] + (bord[0] - CENTRE[0]) * facteur)
+    y = round(CENTRE[1] + (bord[1] - CENTRE[1]) * facteur)
 
     return x, y
 
 
-def prochaine_tentative(etat: dict) -> tuple[str, tuple[int, int]]:
-    """Retourne la prochaine direction et sa distance."""
+def prochaine_tentative(etat: dict):
+    """Retourne la prochaine direction et sa destination."""
     niveau = min(etat["niveau"], len(NIVEAUX) - 1)
     direction = etat["direction"] % len(DIRECTIONS)
 
@@ -126,15 +130,19 @@ def prochaine_tentative(etat: dict) -> tuple[str, tuple[int, int]]:
 
 
 def avancer(etat: dict) -> None:
-    """Passe à la prochaine direction ou au niveau de distance suivant."""
+    """Passe à la direction suivante puis augmente progressivement la distance."""
     etat["direction"] += 1
 
     if etat["direction"] >= len(DIRECTIONS):
         etat["direction"] = 0
-        etat["niveau"] += 1
 
-    if etat["niveau"] >= len(NIVEAUX):
-        etat["niveau"] = len(NIVEAUX) - 1
+        if etat["niveau"] < len(NIVEAUX) - 1:
+            etat["niveau"] += 1
+            print(
+                f"[CHANGEMENT ZONE] Distance augmentée : "
+                f"niveau {etat['niveau'] + 1}/{len(NIVEAUX)}",
+                flush=True,
+            )
 
     etat["tentatives"] += 1
     enregistrer(etat)
@@ -145,16 +153,8 @@ def executer(
     ident: str | None = None,
     maximum: int = 8,
 ) -> dict:
-    """Tente de rejoindre une autre zone par des double-clics éloignés.
+    """Effectue des double-clics progressivement plus éloignés."""
 
-    Args:
-        titre: titre de la fenêtre Fallout.
-        ident: identifiant de la fenêtre déjà détectée.
-        maximum: nombre maximal de double-clics pour cet appel.
-
-    Returns:
-        Bilan des tentatives et état de progression.
-    """
     if maximum < 1:
         raise ValueError("maximum doit être supérieur ou égal à 1")
 
@@ -167,7 +167,7 @@ def executer(
     tentatives_session = 0
 
     print(
-        f"[CHANGEMENT ZONE] niveau={etat['niveau']} "
+        f"[CHANGEMENT ZONE] niveau={etat['niveau'] + 1} "
         f"direction={etat['direction']}",
         flush=True,
     )
@@ -175,62 +175,64 @@ def executer(
     for _ in range(maximum):
         verifier_fenetre(ident)
 
-        zone, image, mode_actuel = recentrer(ident, titre)
-
-        if mode_actuel == "combat":
-            return {
-                "succes": False,
-                "raison": "combat engagé",
-                "tentatives": tentatives_session,
-            }
+        zone, brut, mode_actuel = recentrer(ident, titre)
 
         if mode_actuel != "exploration":
             return {
                 "succes": False,
                 "raison": f"mode non géré : {mode_actuel}",
                 "tentatives": tentatives_session,
+                "niveau": etat["niveau"] + 1,
             }
 
         direction, cible = prochaine_tentative(etat)
 
         print(
-            f"[CHANGEMENT ZONE] niveau={etat['niveau'] + 1} "
+            f"[CHANGEMENT ZONE] "
+            f"niveau={etat['niveau'] + 1}/{len(NIVEAUX)} "
             f"direction={direction} cible={cible}",
             flush=True,
         )
 
         verifier_fenetre(ident)
 
-        boite = controle.cadre(image) if hasattr(controle, "cadre") else None
-
-        if boite is None:
-            from .perception import cadre
-            boite = cadre(image)
+        # Important : cadre calculé sur la capture brute,
+        # et non sur l'image normalisée.
+        boite = cadre(brut)
 
         doubleclick.executer(cible, ident, zone, boite)
 
         tentatives_session += 1
 
-        # Laisser le temps au personnage de marcher.
+        # On mémorise immédiatement la tentative pour ne pas
+        # recommencer la même direction au prochain déclenchement.
+        avancer(etat)
+
         time.sleep(PAUSE_DEPLACEMENT)
 
-        _, apres, nouveau_mode = observer(titre)
+        _, _, nouveau_mode = observer(titre)
 
         if nouveau_mode != "exploration":
-            return {
-                "succes": True,
-                "raison": f"changement de mode : {nouveau_mode}",
-                "tentatives": tentatives_session,
-            }
+            print(
+                f"[CHANGEMENT ZONE] Mode détecté après le clic : "
+                f"{nouveau_mode}. Changement de zone non confirmé.",
+                flush=True,
+            )
 
-        avancer(etat)
+            return {
+                "succes": False,
+                "raison": f"mode après déplacement : {nouveau_mode}",
+                "tentatives": tentatives_session,
+                "niveau": etat["niveau"] + 1,
+            }
 
     return {
         "succes": False,
-        "raison": "aucun changement de zone confirmé",
+        "raison": "déplacements effectués, changement de zone non confirmé",
         "tentatives": tentatives_session,
-        "niveau": etat["niveau"],
+        "niveau": etat["niveau"] + 1,
         "direction": etat["direction"],
+        "total_tentatives": etat["tentatives"],
     }
 
 

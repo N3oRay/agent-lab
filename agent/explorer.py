@@ -60,6 +60,19 @@ def noter_messages(texte: str, fichier: Path = JOURNAL) -> list[str]:
 
     return neuves
 
+def decouverte_interessante(lignes: list[str]) -> bool:
+    """Détecte une nouvelle mention de personnage ou d'objet."""
+    mots = (
+        "see:", "found", "picked up", "took",
+        "npc", "person", "man", "woman",
+        "door", "weapon", "armor", "key",
+        "item", "container",
+    )
+    return any(
+        mot in ligne.lower()
+        for ligne in lignes
+        for mot in mots
+    )
 
 def explorer(
     pas: int = 20,
@@ -114,6 +127,7 @@ def explorer(
         return point_rouge(image), carte_jeu.murs(image)
 
     nouvelles, pannes, faits = 0, 0, 0
+    decouverte = False
     raison = "limite de pas atteinte"
 
     SEUIL_EVALUATION = 12
@@ -254,8 +268,13 @@ def explorer(
             str(controle.DOSSIER / "explorer.png")
         )["messages"]
 
-        for ligne in noter_messages(messages):
+        lignes_neuves = noter_messages(messages)
+
+        for ligne in lignes_neuves:
             print(f"    noté : {ligne[2:]}")
+        # On note si il a y une nouvelle decouverte pour verifier si il est necessaire de recherche encore
+        if decouverte_interessante(lignes_neuves):
+            decouverte = True
 
         # Évaluer périodiquement la suffisance de l'exploration.
         cases_visitees = len(carte.visites)
@@ -323,6 +342,7 @@ def explorer(
         "raison": raison,
         "cases_nouvelles": nouvelles,
         "pas": faits,
+        "decouverte_interessante": decouverte,
     }
 
 

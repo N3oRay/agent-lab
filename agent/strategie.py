@@ -120,7 +120,7 @@ class Strategie:
 
         self.etat.pannes_techniques[cle] = 0
         if choix.action == "explore":
-            progression = int(bilan.get("cases_nouvelles", 0) or 0) > 0
+            progression = bool(bilan.get("decouverte_interessante", False))
             atteint = bool(bilan.get("atteint"))
         elif choix.action == "move":
             # Un clic accepté ne prouve pas que le personnage a atteint sa destination.
