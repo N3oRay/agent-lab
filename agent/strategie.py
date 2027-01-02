@@ -56,6 +56,20 @@ class Strategie:
             # Un état corrompu ne doit jamais empêcher le lancement du jeu.
             self.etat = EtatStrategie()
 
+    def reinitialiser_echecs(self, objectif: str = "exploration") -> None:
+        """Réinitialise les échecs après une tentative de changement de zone."""
+        cle = "exploration" if objectif in ("explore", "exploration") else objectif
+
+        self.etat.echecs[cle] = 0
+        self.etat.objectifs_suspendus.pop(cle, None)
+
+        self.enregistrer()
+
+        print(
+            f"[STRATÉGIE] Compteur réinitialisé pour {cle}.",
+            flush=True,
+        )
+
     def enregistrer(self) -> None:
         self.chemin.parent.mkdir(parents=True, exist_ok=True)
         temporaire = self.chemin.with_suffix(self.chemin.suffix + ".tmp")

@@ -3,15 +3,15 @@
   "echecs": {
     "parler a katrina": 0,
     "parler a seth": 0,
-    "exploration": 8
+    "exploration": 9
   },
   "objectifs_suspendus": {
-    "exploration": 8
+    "exploration": 9
   },
   "pannes_techniques": {
     "parler a katrina": 0,
     "parler a seth": 0,
     "exploration": 0
   },
-  "dernier_changement": "exploration suspendu après 8 échecs"
+  "dernier_changement": "exploration suspendu après 9 échecs"
 }
