@@ -1,8 +1,4 @@
-"""Choisit une direction cardinale pour le clic sur la carte Fallout.
-
-Ce module décide uniquement du cap. Le contrôleur d'interface est responsable
-du clic physique sur la flèche correspondante.
-"""
+"""Décide et exécute un déplacement cardinal sur la carte Fallout."""
 from __future__ import annotations
 
 import argparse
@@ -12,10 +8,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import llm
+from PIL import Image
+
+from . import controle, llm, jouer
+from .perception import mode, normaliser
 
 DIRECTIONS = ("nord", "sud", "est", "ouest")
-ACTIONS = ("direction", "indetermine")
+ACTIONS = ("clique", "indetermine")
+ACTIONS_JEU = {
+    "nord": "cliquer_haut",
+    "sud": "cliquer_bas",
+    "est": "cliquer_droite",
+    "ouest": "cliquer_gauche",
+}
 
 
 @dataclass(frozen=True)
@@ -27,7 +32,7 @@ class DecisionVoyagerZone:
 
     def vers_dict(self) -> dict[str, Any]:
         resultat: dict[str, Any] = {"action": self.action}
-        if self.action == "direction":
+        if self.action == "clique":
             resultat["direction"] = self.direction
         resultat["raison"] = self.raison
         resultat["confiance"] = self.confiance
@@ -42,7 +47,7 @@ def _texte(data: dict, cle: str, obligatoire: bool = False) -> str:
 
 
 def valider(data: dict) -> DecisionVoyagerZone:
-    """Valide une décision de direction cardinale."""
+    """Valide une action de clic dans une direction cardinale."""
     if not isinstance(data, dict):
         raise ValueError("La décision doit être un objet JSON")
 
@@ -58,14 +63,14 @@ def valider(data: dict) -> DecisionVoyagerZone:
     if not 0 <= confiance <= 1:
         raise ValueError("'confiance' doit être compris entre 0 et 1")
 
-    if action == "direction" and direction not in DIRECTIONS:
-        raise ValueError("Une action direction doit préciser nord, sud, est ou ouest")
+    if action == "clique" and direction not in DIRECTIONS:
+        raise ValueError("Une action clique doit préciser nord, sud, est ou ouest")
     if action == "indetermine" and direction:
         raise ValueError("Une action indéterminée ne doit pas définir de direction")
 
     return DecisionVoyagerZone(
         action=action,
-        direction=direction if action == "direction" else "",
+        direction=direction if action == "clique" else "",
         raison=raison,
         confiance=float(confiance),
     )
@@ -76,24 +81,23 @@ def decider(
     url: str = "http://127.0.0.1:8090",
     demander=llm.demander,
 ) -> DecisionVoyagerZone:
-    """Choisit un cap uniquement à partir de l'objectif et du dialogue."""
+    """Choisit une direction à partir de l'objectif et du dialogue."""
     if not isinstance(contexte, dict):
         raise ValueError("Le contexte doit être un objet JSON")
 
-    objectif = _texte(contexte, "objectif", obligatoire=True)
-    dialogue = _texte(contexte, "dialogue")
-    entree = {"objectif": objectif, "dialogue": dialogue}
+    entree = {
+        "objectif": _texte(contexte, "objectif", obligatoire=True),
+        "dialogue": _texte(contexte, "dialogue"),
+    }
 
     systeme = """Tu es agent.voyagerzone dans un jeu Fallout.
-Ton unique tâche est de choisir un déplacement cardinal sur la carte.
-Le contrôleur traduira la direction en clic sur la flèche correspondante :
-nord = haut, sud = bas, est = droite, ouest = gauche.
-
-Tu ne cliques pas toi-même et tu ne choisis jamais une destination dans une liste.
-Choisis action « direction » uniquement si l'objectif ou le dialogue donne
-un indice suffisamment clair pour aller au nord, sud, est ou ouest.
+Tu dois choisir un déplacement cardinal et demander son exécution par un clic.
+Correspondances : nord = flèche haut, sud = flèche bas,
+est = flèche droite, ouest = flèche gauche.
+Ne choisis jamais une destination dans une liste.
+Choisis action « clique » seulement si l'objectif ou le dialogue donne
+un indice suffisamment clair pour une direction cardinale.
 Sinon, choisis action « indetermine » et n'invente aucune direction.
-
 Réponds uniquement en JSON avec action, direction, raison et confiance.
 Pour action « indetermine », direction doit être vide.
 La confiance est un nombre entre 0 et 1.
@@ -124,18 +128,54 @@ La confiance est un nombre entre 0 et 1.
     return valider(data)
 
 
+def executer(
+    contexte: dict[str, Any],
+    titre: str = "FALLOUT",
+    url: str = "http://127.0.0.1:8090",
+    demander=llm.demander,
+) -> dict[str, Any]:
+    """Décide puis effectue le clic dans Fallout si une direction est claire."""
+    decision = decider(contexte, url=url, demander=demander)
+    resultat = decision.vers_dict()
+
+    if decision.action == "indetermine":
+        resultat["clique_effectue"] = False
+        return resultat
+
+    ident, _ = controle.trouver_fenetre(titre)
+    controle.activer(ident)
+    _, zone = controle.trouver_fenetre(titre)
+
+    chemin = controle.capturer(zone, "voyagerzone_avant")
+    with Image.open(chemin) as capture:
+        etat = mode(normaliser(capture))
+
+    if etat != "exploration":
+        raise RuntimeError(
+            f"Clic annulé : Fallout est en mode « {etat} », pas en exploration."
+        )
+
+    action_jeu = ACTIONS_JEU[decision.direction]
+    if controle.xdotool("getactivewindow") != ident:
+        raise RuntimeError("Fallout n'est plus au premier plan : clic annulé.")
+
+    resultat["clique_effectue"] = bool(jouer.agir(action_jeu, ident, zone))
+    return resultat
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m agent.voyagerzone")
     parser.add_argument("--contexte", type=Path, help="Fichier JSON de contexte (stdin si absent)")
     parser.add_argument("--url", default="http://127.0.0.1:8090")
+    parser.add_argument("--titre", default="FALLOUT")
     args = parser.parse_args()
     try:
         brut = args.contexte.read_text(encoding="utf-8") if args.contexte else sys.stdin.read()
-        decision = decider(json.loads(brut or "{}"), args.url)
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        resultat = executer(json.loads(brut or "{}"), titre=args.titre, url=args.url)
+    except (OSError, ValueError, RuntimeError, json.JSONDecodeError) as exc:
         print(f"Erreur voyagerzone : {exc}", file=sys.stderr)
         return 1
-    print(json.dumps(decision.vers_dict(), ensure_ascii=False, indent=2))
+    print(json.dumps(resultat, ensure_ascii=False, indent=2))
     return 0
 
 
