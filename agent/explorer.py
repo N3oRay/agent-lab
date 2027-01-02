@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import carte_jeu, controle, sauvegarde, evaluer
+from .observation_filtre import observation_incomplete
 from .carte import decalage
 from .orientation import Orientation
 from .infos import point_rouge
@@ -44,6 +45,9 @@ def noter_messages(texte: str, fichier: Path = JOURNAL) -> list[str]:
     neuves = []
 
     for phrase in phrases(texte):
+        if observation_incomplete(phrase):
+            continue
+
         ligne = f"- {phrase}"
         if ligne not in connues:
             connues.add(ligne)

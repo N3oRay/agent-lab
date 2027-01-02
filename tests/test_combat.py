@@ -83,6 +83,7 @@ def test_sans_ennemi_clique_arme_puis_fin_de_tour_puis_fin_de_combat(tmp_path):
         (combat, "mode", lambda i: "exploration" if combat.FIN_COMBAT in clics else "combat"),
         (combat, "voyants", lambda i: (True, 6)),
         (combat, "ennemis", lambda i: []),
+        (combat, "normaliser", lambda i: i),
     ]
     with ExitStack() as pile:
         for cible, nom, valeur in remplacements:
@@ -90,3 +91,10 @@ def test_sans_ennemi_clique_arme_puis_fin_de_tour_puis_fin_de_combat(tmp_path):
         assert combat.combattre()
 
     assert clics == [combat.ARME, combat.FIN_TOUR, combat.ARME, combat.FIN_COMBAT]
+
+
+def test_reconnait_des_tours_qui_se_repetent():
+    avant = ([(291, 172), (462, 79)], 6, None)
+    assert combat.meme_situation(avant, ([(462, 79), (290, 172)], 6, None))
+    assert not combat.meme_situation(avant, ([(291, 172), (430, 90)], 6, None))
+    assert not combat.meme_situation(avant, ([(291, 172), (462, 79)], 3, None))

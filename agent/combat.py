@@ -17,6 +17,7 @@ FIN_TOUR = (610, 433)
 FIN_COMBAT = (610, 455)
 COUT_ATTAQUE = 3  # coup de couteau (« AP 3 » sous l'arme)
 PV_MINIMUM = 10
+TOURS_IDENTIQUES_MAXIMUM = 3
 DIODES = (318, 327, 336, 346, 355, 364, 373, 382, 391, 400)
 
 # Viseur rouge (mode attaque), relevé en jeu.
@@ -110,6 +111,14 @@ def ennemis(image) -> list[tuple[int, int]]:
     return sorted(trouves, key=lambda c: math.dist(c, PERSONNAGE))
 
 
+def meme_situation(avant, apres, tolerance: int = 5) -> bool:
+    """(cibles, points d'action, PV) inchangés, au tremblement des contours près."""
+    if avant is None or avant[1:] != apres[1:] or len(avant[0]) != len(apres[0]):
+        return False
+    return all(math.dist(a, b) <= tolerance
+               for a, b in zip(sorted(avant[0]), sorted(apres[0])))
+
+
 def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
     """Vrai quand le combat est terminé ; faux s'il faut qu'un humain reprenne."""
     ident, _ = controle.trouver_fenetre(titre)
@@ -179,6 +188,7 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
         return False
 
     sans_ennemi, averti = 0, False
+    situation, identiques = None, 0
     precedent = percevoir(str(capture()))["messages"]
 
     def compter(texte):
@@ -222,6 +232,7 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
             agi = agi or approcher(cibles[0])
         sans_ennemi = 0 if cibles else sans_ennemi + 1
         if agi:
+            situation, identiques = None, 0
             continue
         if sans_ennemi >= 2:
             print("Fin du combat demandée.")
@@ -230,6 +241,12 @@ def combattre(titre: str = "FALLOUT", tours: int = 30) -> bool:
                 continue
         if sans_ennemi >= 6:
             print("Aucun ennemi visible : reprenez la main.")
+            return False
+        actuelle = (cibles, points, vue["pv"])
+        identiques = identiques + 1 if meme_situation(situation, actuelle) else 1
+        situation = actuelle
+        if identiques >= TOURS_IDENTIQUES_MAXIMUM:
+            print(f"Rien ne change depuis {identiques} tours : reprenez la main.")
             return False
         print("Fin du tour.")
         bouton(FIN_TOUR)

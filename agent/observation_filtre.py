@@ -9,13 +9,27 @@ def normaliser_texte(texte: str) -> str:
     return re.sub(r"\s+", " ", texte).strip()
 
 
+# Un « You see » complet : nom avec majuscule et point final.
+VU_COMPLET = re.compile(
+    r"You see(?:(?::| a dead:| the remains of:)? [A-Z].*| nothing out of the ordinary)\."
+)
+
+
 def observation_incomplete(texte: str) -> bool:
-    texte = normaliser_texte(texte)
+    # Les notes du journal commencent par « - ».
+    texte = normaliser_texte(texte).removeprefix("- ")
 
     if not texte:
         return True
 
     bas = texte.casefold()
+
+    # « You se ~ », « You see eGame » : lecture ratée ou coupée.
+    if "egame" in bas:
+        return True
+
+    if bas.startswith("you s") and not VU_COMPLET.fullmatch(texte):
+        return True
 
     # Résidus OCR : ponctuation anormale.
     if re.search(r"\.{2,}", texte):

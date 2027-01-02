@@ -18,3 +18,6 @@
 - You see Razlio.
 - You see: Max Stone.
 - You see nothing out of the ordinary.
+- You see a dead: Cave Rat.
+- You see the remains of: Cave Rat.
+- You see: Cave Wall.

@@ -278,23 +278,24 @@ def deplacer_souris(
 
 
 def poser(ident: str, x: int, y: int):
-    """Repositionne la souris par déplacements relatifs cumulés."""
-    # Recentrage initial unique.
-    xdotool("mousemove", "--window", ident, "640", "360")
+    """Repositionne la souris par déplacements relatifs cumulés.
+
+    Le pointeur part du coin bas droit de la fenêtre : les poussées vers le
+    coin haut gauche puis le trajet jusqu'à (x, y) restent dans la fenêtre,
+    sans repositionnement intermédiaire.
+    """
+    fenetre = geometrie(ident)
+    xdotool("mousemove", "--window", ident,
+            str(fenetre["width"] - 20), str(fenetre["height"] - 20))
     time.sleep(0.3)
 
-    # Pousser vers le coin sans réinitialiser la position.
-    for _ in range(3):
-        deplacer_souris(ident, -300, -200, recentrer=False)
+    # 660 x 500 : plus que l'écran du jeu (640 x 480), donc curseur en (0, 0).
+    for _ in range(2):
+        deplacer_souris(ident, -330, -250, recentrer=False)
 
     # Rejoindre la position souhaitée.
     deplacer_souris(ident, x // 2, y // 2, recentrer=False)
-    deplacer_souris(
-        ident,
-        x - x // 2,
-        y - y // 2,
-        recentrer=False,
-    )
+    deplacer_souris(ident, x - x // 2, y - y // 2, recentrer=False)
 
 
 def analyser(chemin: Path):

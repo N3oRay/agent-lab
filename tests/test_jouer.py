@@ -28,7 +28,7 @@ def test_sol_sombre_essaie_plus_pres_sans_passer_en_fleche(tmp_path):
 
     from agent import jouer
 
-    souris, gestes = [None], []
+    souris, gestes, clics = [None], [], []
     Image.new("RGB", (640, 480)).save(tmp_path / "curseur.png")
     remplacements = [
         (jouer.controle, "poser", lambda i, x, y: souris.__setitem__(0, (x, y))),
@@ -41,6 +41,8 @@ def test_sol_sombre_essaie_plus_pres_sans_passer_en_fleche(tmp_path):
         (jouer, "fleche_vue", lambda *a: False),
         (jouer, "normaliser", lambda i: i),
         (jouer, "recentrer", lambda i: None),
+        (jouer, "cadre", lambda i: (0, 0, 640, 480)),
+        (jouer.doubleclick, "executer", lambda point, *a: clics.append(point) or True),
         (jouer.time, "sleep", lambda s: None),
     ]
     with ExitStack() as pile:
@@ -50,4 +52,4 @@ def test_sol_sombre_essaie_plus_pres_sans_passer_en_fleche(tmp_path):
 
     assert souris[0] == (320, 234)
     assert ("droit",) not in gestes
-    assert ("mousedown", "1") in gestes
+    assert clics == [(320, 234)]
