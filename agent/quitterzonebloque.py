@@ -135,7 +135,7 @@ def executer(
         if not valide:
             entree["deplacement_confirme"] = False
             entree["raison"] = "destination_non_accessible"
-            index_action += 1
+            index_action += 1  # destination inaccessible : direction suivante
             print(
                 f"[QUITTER ZONE BLOQUE] {numero}/{maximum} "
                 f"{action} refusée : {raison}",
@@ -175,11 +175,12 @@ def executer(
             flush=True,
         )
 
-        # Balayage déterministe : on teste chaque direction au lieu de
-        # répéter indéfiniment celle qui produit simplement un déplacement.
-        index_action += 1
         if progresse:
+            # Tant que le joueur avance, on conserve exactement la même direction.
             deplacements += 1
+        else:
+            # Aucun déplacement mesurable : le joueur est bloqué, on tourne.
+            index_action += 1
 
     return {
         "succes": False,
