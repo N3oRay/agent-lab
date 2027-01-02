@@ -24,3 +24,4 @@
 - You see: Pillar.
 - You see: Weed.
 - You see: Dog.
+- You see: Old Mattress.
