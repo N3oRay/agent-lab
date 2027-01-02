@@ -21,3 +21,5 @@
 - You see a dead: Cave Rat.
 - You see the remains of: Cave Rat.
 - You see: Cave Wall.
+- You see: Pillar.
+- You see: Weed.
