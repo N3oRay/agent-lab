@@ -136,7 +136,7 @@ def _lire_carte(ident: str, titre: str):
 
     zone, brut, image = _observer(titre)
     if mode(image) != "carte":
-        return None, None, None, "ouverture_carte_non_confirmee"
+        return None, None, None, None, "ouverture_carte_non_confirmee"
 
     joueur = point_rouge(image)
     sortie = detecter_sortie(image)
@@ -149,8 +149,8 @@ def _lire_carte(ident: str, titre: str):
 
     _, _, retour = _observer(titre)
     if mode(retour) != "exploration":
-        return None, None, None, "fermeture_carte_non_confirmee"
-    return joueur, sortie, brut, None
+        return None, None, None, None, "fermeture_carte_non_confirmee"
+    return zone, joueur, sortie, brut, None
 
 
 def executer(
@@ -187,7 +187,7 @@ def executer(
             return {"succes": False, "raison": f"mode initial non géré : {etat}",
                     "tentatives": tentatives, "strategie": journal_strategie}
 
-        joueur, sortie, brut, erreur = _lire_carte(ident, titre)
+        zone, joueur, sortie, brut, erreur = _lire_carte(ident, titre)
         if erreur:
             return {"succes": False, "raison": erreur, "tentatives": tentatives,
                     "strategie": journal_strategie}
@@ -232,7 +232,7 @@ def executer(
             f"strategie_angle={angle:+} cible={cible}",
             flush=True,
         )
-        doubleclick.executer(cible, ident, _, boite)
+        doubleclick.executer(cible, ident, zone, boite)
         tentatives += 1
         joueur_precedent = joueur
         distance_precedente = distance_actuelle
