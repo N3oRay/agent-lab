@@ -120,6 +120,13 @@ def _part(image, zone, critere) -> float:
 
 def mode(image) -> str:
     rouge = lambda r, g, b: r > 90 and g < 50 and b < 50
+    # Mappemonde : colonne de boutons rouges devant la liste des lieux.
+    boutons = sum(
+        _part(image, (510, y - 5, 521, y + 6),
+              lambda r, g, b: r > 90 and g < r * 0.45 and b < r * 0.45) > 0.12
+        for y in (round(68 + 27.6 * i) for i in range(12)))
+    if boutons >= 8:
+        return "mappemonde"
     # Dialogue : boutons rouges BARTER et TELL ME ABOUT.
     if all(_part(image, (593, y - 6, 606, y + 7), rouge) > 0.2 for y in (337, 413)):
         return "dialogue"

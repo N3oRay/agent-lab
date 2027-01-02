@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from . import llm
+from .voyager import cap_explicite, cap_soutenu
 
 DIRECTIONS = ("nord", "sud", "est", "ouest")
 ACTIONS = ("direction", "indetermine")
@@ -108,7 +109,12 @@ La confiance est un nombre entre 0 et 1.
             "confiance": {"type": "number", "minimum": 0, "maximum": 1},
         },
     }
-    brut = demander(
+    texte = f"{objectif}\n{dialogue}"
+    sur = cap_explicite(texte)
+    repli = {"action": "direction", "direction": sur,
+             "raison": "cap écrit dans l'objectif ou le dialogue", "confiance": 1.0}
+    try:
+        brut = demander(
         url,
         [
             {"role": "system", "content": systeme},
@@ -116,12 +122,20 @@ La confiance est un nombre entre 0 et 1.
         ],
         max_tokens=160,
         schema=schema,
-    )
-    try:
-        data = json.loads(brut)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"Réponse JSON invalide du modèle : {exc}") from exc
-    return valider(data)
+        )
+        choix = valider(json.loads(brut))
+    except (OSError, ValueError) as exc:
+        if sur:  # pas besoin du modèle quand le cap est écrit
+            return valider(repli)
+        if isinstance(exc, json.JSONDecodeError):
+            raise ValueError(f"Réponse JSON invalide du modèle : {exc}") from exc
+        raise
+    if sur and choix.direction != sur:
+        return valider(repli)
+    if choix.direction and not cap_soutenu(choix.direction, texte):
+        return valider({"action": "indetermine", "direction": "", "confiance": 0.0,
+                        "raison": f"cap « {choix.direction} » absent du texte"})
+    return choix
 
 
 def main() -> int:

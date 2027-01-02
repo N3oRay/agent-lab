@@ -166,11 +166,23 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
     historique: list[dict] = []
     from .strategie import Strategie
     strategie = Strategie()
+    changement_tente = False
 
     for numero in range(1, maximum + 1):
         contexte, zone = _contexte(titre, ident, historique)
         mode_jeu = contexte["jeu"]["mode"]
         contexte["strategie"] = strategie.contexte()
+        if mode_jeu == "mappemonde":
+            from . import zonelimite
+
+            bilan = zonelimite.executer(titre=titre, ident=ident, url=url)
+            print("[ZONE LIMITE] " + json.dumps(bilan, ensure_ascii=False), flush=True)
+            historique.append({"cycle": numero, "action": "zonelimite", "resultat": bilan})
+            if bilan.get("sur_mappemonde"):
+                print("[ARRÊT] Sur la mappemonde : choisissez ou entrez dans un lieu.",
+                      flush=True)
+                break
+            continue
         if mode_jeu == "combat":  # des règles, pas le modèle
             print("[COMBAT] Début", flush=True)
             avant = progression.charger()["exp_gagnee"]
@@ -251,19 +263,23 @@ def jouer(maximum: int = 50, titre: str = "FALLOUT",
         if not resultat.get("succes") and resultat.get("erreur"):
             print("[AVERTISSEMENT] " + resultat["erreur"], flush=True)
         if resultat["strategie"].get("compteur", 0) >= 8:
-            from . import changementzone
+            # Déplacement ordinaire d'abord ; s'il n'a pas suffi, franchir la limite.
+            if not changement_tente:
+                from . import changementzone
 
-            print("[CHANGEMENT ZONE] Déclenchement du déplacement forcé.", flush=True)
+                print("[CHANGEMENT ZONE] Déclenchement du déplacement forcé.", flush=True)
+                bilan = changementzone.executer(titre=titre, ident=ident)
+                print("[CHANGEMENT ZONE] " + json.dumps(bilan, ensure_ascii=False),
+                      flush=True)
+                changement_tente = True
+            else:
+                from . import zonelimite
 
-            bilan = changementzone.executer(
-                titre=titre,
-                ident=ident,
-            )
-
-            print(
-                "[CHANGEMENT ZONE] " + json.dumps(bilan, ensure_ascii=False),
-                flush=True,
-            )
+                print("[ZONE LIMITE] Toujours bloqué : franchissement de limite.", flush=True)
+                bilan = zonelimite.executer(titre=titre, ident=ident, url=url)
+                print("[ZONE LIMITE] " + json.dumps(bilan, ensure_ascii=False), flush=True)
+                changement_tente = False
+                # Sur la mappemonde, le tour suivant reprend le voyage.
 
             strategie.reinitialiser_echecs("exploration")
         print(f"[PROGRESSION] {progression.charger()['exp_gagnee']} exp gagnés au total")

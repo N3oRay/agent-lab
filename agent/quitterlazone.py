@@ -161,6 +161,8 @@ def executer(
     for numero in range(1, maximum + 1):
         _verifier_fenetre(ident)
         zone, brut, vue = _observer(titre)
+        if mode(vue) == "mappemonde":
+            return {"succes": True, "raison": "mappemonde atteinte", "tentatives": tentatives}
         if mode(vue) != "exploration":
             return {"succes": False, "raison": f"mode initial non géré : {mode(vue)}",
                     "tentatives": tentatives}
@@ -188,6 +190,8 @@ def executer(
 
         _, _, apres = _observer(titre)
         nouvel_etat = mode(apres)
+        if nouvel_etat == "mappemonde":
+            return {"succes": True, "raison": "mappemonde atteinte", "tentatives": tentatives}
         if nouvel_etat != "exploration":
             return {"succes": False, "raison": f"mode après déplacement : {nouvel_etat}",
                     "tentatives": tentatives}

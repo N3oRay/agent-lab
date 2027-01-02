@@ -233,7 +233,7 @@ def converser(url: str = "http://127.0.0.1:8090", titre: str = "FALLOUT",
         passe.append((replique, reponses[n - 1]))
         JOURNAL.parent.mkdir(parents=True, exist_ok=True)
         with JOURNAL.open("a", encoding="utf-8") as f:
-            f.write(f"- Dialogue : « {replique} » -> {reponses[n - 1]}\\n")
+            f.write(f"- Dialogue : « {replique} » -> {reponses[n - 1]}\n")
         print(f"Répondu : {n}")
         reponses_faites += 1
         time.sleep(2)

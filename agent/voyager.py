@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,6 +49,32 @@ class Voyage:
         elif self.type == "lieu":
             resultat["destination"] = self.destination
         return resultat
+
+
+_CAPS = {"nord": "nord", "north": "nord", "sud": "sud", "south": "sud",
+         "est": "est", "east": "est", "ouest": "ouest", "west": "ouest"}
+_EXPLICITE = re.compile(
+    r"\b(?:au|vers le|direction|plein) (nord|sud|est|ouest)\b"
+    r"|(?:à|vers) l['’](est|ouest)\b"
+    r"|\b(?:to the|due|head) (north|south|east|west)\b"
+    r"|\b(north|south|east|west) of\b", re.IGNORECASE)
+_EVOQUE = re.compile(r"\b(nord|sud|ouest|north|south|east|west)\b", re.IGNORECASE)
+
+
+def _caps(texte: str) -> set[str]:
+    return {_CAPS[next(g for g in m.groups() if g).lower()]
+            for m in _EXPLICITE.finditer(texte)}
+
+
+def cap_explicite(texte: str) -> str | None:
+    """Le cap donné par le texte, s'il n'y en a qu'un."""
+    caps = _caps(texte)
+    return caps.pop() if len(caps) == 1 else None
+
+
+def cap_soutenu(direction: str, texte: str) -> bool:
+    """Le texte évoque-t-il la direction proposée par le modèle ?"""
+    return direction in _caps(texte) | {_CAPS[m.lower()] for m in _EVOQUE.findall(texte)}
 
 
 def _texte(data: dict, cle: str, obligatoire: bool = False) -> str:
@@ -153,7 +180,12 @@ La confiance est un nombre entre 0 et 1.
             "confiance": {"type": "number", "minimum": 0, "maximum": 1},
         },
     }
-    brut = demander(
+    texte = f"{objectif}\n{dialogue}"
+    sur = cap_explicite(texte)
+    repli = {"objectif": objectif, "type": "direction", "direction": sur,
+             "raison": "cap écrit dans l'objectif ou le dialogue", "confiance": 1.0}
+    try:
+        brut = demander(
         url,
         [
             {"role": "system", "content": systeme},
@@ -161,12 +193,20 @@ La confiance est un nombre entre 0 et 1.
         ],
         max_tokens=200,
         schema=schema,
-    )
-    try:
-        data = json.loads(brut)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"Réponse JSON invalide du modèle : {exc}") from exc
-    return valider(data)
+        )
+        voyage = valider(json.loads(brut))
+    except (OSError, ValueError) as exc:
+        if sur:  # pas besoin du modèle quand le cap est écrit
+            return valider(repli)
+        if isinstance(exc, json.JSONDecodeError):
+            raise ValueError(f"Réponse JSON invalide du modèle : {exc}") from exc
+        raise
+    if sur and voyage.cap != sur and voyage.type != "lieu":
+        return valider({**repli, "cible": voyage.cible})
+    if voyage.cap and not cap_soutenu(voyage.cap, texte):
+        return valider({"objectif": objectif, "type": "indetermine", "confiance": 0.0,
+                        "raison": f"cap « {voyage.cap} » absent du texte"})
+    return voyage
 
 
 def main() -> int:
