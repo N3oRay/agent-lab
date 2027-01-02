@@ -29,6 +29,7 @@ PAUSE_DEPLACEMENT = 2.0
 # alternatifs. Le dernier angle est volontairement opposé au cap direct.
 ANGLES_REPLI = (0, 30, -30, 60, -60, 90, -90, 135, -135, 180)
 PROGRES_MINIMUM = 2.0
+SEUIL_BLOCAGE = 2  # tentatives consécutives sans progrès avant le secours
 
 
 def detecter_sortie(image: Image.Image) -> tuple[int, int] | None:
@@ -202,14 +203,38 @@ def _double_cliquer(ident: str) -> None:
     time.sleep(0.4)
 
 
+def _declencher_secours(titre: str, ident: str, tentatives: int, journal: list) -> dict:
+    """Délègue à la stratégie alternative après deux échecs consécutifs."""
+    from . import quitterzonebloque
+
+    print(
+        f"[QUITTER LA ZONE] {SEUIL_BLOCAGE} tentatives sans progrès : "
+        "activation de quitterzonebloque",
+        flush=True,
+    )
+    secours = quitterzonebloque.executer(titre=titre, ident=ident)
+    return {
+        "succes": secours.get("succes", False),
+        "raison": "stratégie de secours : " + secours.get("raison", "résultat inconnu"),
+        "tentatives": tentatives,
+        "tentatives_secours": secours.get("tentatives", 0),
+        "agent_secours": "agent.quitterzonebloque",
+        "resultat_secours": secours,
+        "strategie": journal,
+    }
+
+
 def executer(
     titre: str = "FALLOUT",
     ident: str | None = None,
     maximum: int = 8,
+    seuil_blocage: int = SEUIL_BLOCAGE,
 ) -> dict:
-    """Se dirige vers la sortie en validant chaque destination avant le clic."""
+    """Se dirige vers la sortie ; délègue après plusieurs tentatives sans progrès."""
     if maximum < 1:
         raise ValueError("maximum doit être supérieur ou égal à 1")
+    if seuil_blocage < 1:
+        raise ValueError("seuil_blocage doit être supérieur ou égal à 1")
     if ident is None:
         ident, _ = controle.trouver_fenetre(titre)
     controle.activer(ident)
@@ -252,6 +277,8 @@ def executer(
                 sans_progres = 0
             else:
                 sans_progres += 1
+            if sans_progres >= seuil_blocage:
+                return _declencher_secours(titre, ident, tentatives, journal_strategie)
 
         angle = ANGLES_REPLI[min(sans_progres, len(ANGLES_REPLI) - 1)]
         cible = calculer_cible(joueur, sortie, matrice, angle_degres=angle)
@@ -282,6 +309,8 @@ def executer(
             entree["clic_effectue"] = False
             print(f"[QUITTER LA ZONE] Clic annulé : {raison}", flush=True)
             sans_progres += 1
+            if sans_progres >= seuil_blocage:
+                return _declencher_secours(titre, ident, tentatives, journal_strategie)
             continue
 
         _double_cliquer(ident)
@@ -310,9 +339,11 @@ def executer(
 def main():
     parser = argparse.ArgumentParser(prog="agent.quitterlazone")
     parser.add_argument("--maximum", type=int, default=8)
+    parser.add_argument("--seuil-blocage", type=int, default=SEUIL_BLOCAGE)
     parser.add_argument("--titre", default="FALLOUT")
     args = parser.parse_args()
-    print("Bilan :", executer(args.titre, maximum=args.maximum))
+    print("Bilan :", executer(args.titre, maximum=args.maximum,
+                             seuil_blocage=args.seuil_blocage))
 
 
 if __name__ == "__main__":
